@@ -175,7 +175,7 @@ export const periodeFr = (debut: string, fin: string | null) => {
 /** Téléphone français à 10 chiffres → « 06 12 34 56 78 » ; les autres restent tels quels. */
 export const telephoneFr = (t: string) => (/^0\d{9}$/.test(t) ? t.replace(/(\d{2})(?=\d)/g, '$1 ') : t)
 
-export type StatutMois = 'aucune_adhesion' | 'a_payer' | 'partiel' | 'paye' | 'gratuit' | 'sans_tarif'
+export type StatutMois = 'aucune_adhesion' | 'a_payer' | 'partiel' | 'paye' | 'exempte' | 'gratuit' | 'sans_tarif'
 
 /** Ligne de la liste (GET /api/liste) : une personne et l'état de sa cotisation du mois. */
 export interface LigneListe {
@@ -191,6 +191,7 @@ export interface LigneListe {
   groupes: string[]  // groupes dont la fiche est membre aujourd'hui
   adhesion: string | null
   association: string | null
+  exemption?: string | null  // motif d'exemption de l'adhésion du mois (statut « exempté·e »)
   categorie: string | null
   mois: { statut: StatutMois, du: string | null, regle: string | null, reste: string | null }
   derniere_cotisation: string | null

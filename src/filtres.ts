@@ -72,7 +72,7 @@ export function filtrer(l: LigneListe, jetons: Jeton[], parents: Map<string, str
 
   if (etats.includes('en_cours') && !l.adhesion) return { ok: false }
   if (etats.includes('a_payer') && !aPayer(l)) return { ok: false }
-  if (etats.includes('a_jour') && l.mois.statut !== 'paye' && l.mois.statut !== 'gratuit') return { ok: false }
+  if (etats.includes('a_jour') && l.mois.statut !== 'paye' && l.mois.statut !== 'gratuit' && l.mois.statut !== 'exempte') return { ok: false }
   if (etats.includes('anniversaire_fp') && anniversaireFullPatch(l) === null) return { ok: false }
   if (etats.includes('incomplete') && !l.completude.manquants.length) return { ok: false }
 

@@ -259,8 +259,9 @@ export function Recherche() {
                   </ListItemButton>
                   {l.mois.statut !== 'aucune_adhesion' && (
                     <Box sx={{ flexShrink: 0, px: 2, pb: { xs: 1.2, sm: 0 }, pl: { xs: 2, sm: 1 } }}>
-                      {(l.mois.statut === 'paye' || l.mois.statut === 'gratuit') && (
-                        <Chip size="small" color="success" variant="outlined" icon={<Check />} label={l.mois.statut === 'paye' ? 'Payé' : 'Gratuit'} />
+                      {(l.mois.statut === 'paye' || l.mois.statut === 'gratuit' || l.mois.statut === 'exempte') && (
+                        <Chip size="small" color="success" variant="outlined" icon={<Check />} title={l.mois.statut === 'exempte' ? `Exemption : ${l.exemption ?? ''}` : undefined}
+                          label={l.mois.statut === 'paye' ? 'Payé' : l.mois.statut === 'exempte' ? 'Exempté·e' : 'Gratuit'} />
                       )}
                       {l.mois.statut === 'sans_tarif' && <Chip size="small" label="Pas de tarif" />}
                       {aPayer(l) && peutEncaisser && (
