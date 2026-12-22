@@ -13,6 +13,8 @@ import { Recherche } from './pages/Recherche'
 const Fiche = lazy(() => import('./pages/Fiche').then((m) => ({ default: m.Fiche })))
 const FormulairePersonne = lazy(() => import('./pages/FormulairePersonne').then((m) => ({ default: m.FormulairePersonne })))
 const Organisations = lazy(() => import('./pages/Organisations').then((m) => ({ default: m.Organisations })))
+const Caisse = lazy(() => import('./pages/Caisse').then((m) => ({ default: m.Caisse })))
+const TableauDeBordCaisse = lazy(() => import('./pages/TableauDeBordCaisse').then((m) => ({ default: m.TableauDeBordCaisse })))
 const Groupes = lazy(() => import('./pages/Groupes').then((m) => ({ default: m.Groupes })))
 const Doublons = lazy(() => import('./pages/Doublons').then((m) => ({ default: m.Doublons })))
 const Agenda = lazy(() => import('./pages/Agenda').then((m) => ({ default: m.Agenda })))
@@ -32,8 +34,8 @@ function Protege() {
   const lieu = useLocation()
   if (!pret) return <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}><CircularProgress /></Box>
   if (!utilisateur) return <Navigate to="/connexion" replace state={{ depuis: lieu.pathname }} />
-  if (!utilisateur.droits.some((d) => /^(membres|evenements):/.test(d))) {
-    return <Alert severity="warning" sx={{ m: 3 }}>Votre compte n'a aucun droit sur les membres ni sur les événements.</Alert>
+  if (!utilisateur.droits.some((d) => /^(membres|evenements|caisse):/.test(d))) {
+    return <Alert severity="warning" sx={{ m: 3 }}>Votre compte n'a aucun droit sur les membres, les événements ni la caisse.</Alert>
   }
   return <Suspense fallback={attente}><Outlet /></Suspense>
 }
@@ -56,6 +58,8 @@ export default function App() {
               <Route path="membres/doublons" element={<Doublons />} />
               <Route path="membres/groupes" element={<Groupes />} />
               <Route path="evenements" element={<Agenda />} />
+              <Route path="caisse" element={<Caisse />} />
+              <Route path="caisse/tableau-de-bord" element={<TableauDeBordCaisse />} />
               <Route path="membres/organisations" element={<Organisations />} />
               {/* Anciennes adresses (favoris) : elles suivent. */}
               <Route path="liste" element={<Ancienne vers={() => '/membres'} />} />

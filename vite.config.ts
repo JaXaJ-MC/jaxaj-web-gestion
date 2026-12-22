@@ -7,6 +7,7 @@ import { defineConfig } from 'vite'
 const COMPTES = process.env.COMPTES_URL ?? 'http://127.0.0.1:8000'
 const MEMBRES = process.env.MEMBRES_URL ?? 'http://127.0.0.1:8001'
 const EVENEMENTS = process.env.EVENEMENTS_URL ?? 'http://127.0.0.1:8002'
+const CAISSE = process.env.CAISSE_URL ?? 'http://127.0.0.1:8003'
 
 export default defineConfig({
   plugins: [react()],
@@ -16,6 +17,7 @@ export default defineConfig({
     proxy: {
       '/comptes': { target: COMPTES, rewrite: (p) => p.replace(/^\/comptes/, '') },
       '^/membres/api': { target: MEMBRES, rewrite: (p) => p.replace(/^\/membres/, '') },
+      '^/caisse/api': { target: CAISSE, rewrite: (p) => p.replace(/^\/caisse/, '') },
       '^/evenements/(api|public)': { target: EVENEMENTS, rewrite: (p) => p.replace(/^\/evenements/, '') },
     },
   },

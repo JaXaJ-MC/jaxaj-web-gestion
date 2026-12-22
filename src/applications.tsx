@@ -1,5 +1,6 @@
 import Groups from '@mui/icons-material/Groups'
 import Event from '@mui/icons-material/Event'
+import PointOfSale from '@mui/icons-material/PointOfSale'
 import type { ReactNode } from 'react'
 import { CHARTE } from './theme'
 
@@ -8,6 +9,7 @@ export interface Application { cle: string, nom: string, description: string, ch
 
 export const APPLICATIONS: Application[] = [
   { cle: 'membres', nom: 'Membres', description: 'Fiches, adhésions, cotisations, clubs et groupes', chemin: '/membres', icone: <Groups fontSize="large" />, couleur: CHARTE.jokerVert },
+  { cle: 'caisse', nom: 'Caisse', description: 'Ouverture et fermeture de la caisse, tableaux de bord', chemin: '/caisse', icone: <PointOfSale fontSize="large" />, couleur: CHARTE.euskadiRouge },
   { cle: 'evenements', nom: 'Événements', description: 'Calendrier, séries, lieux et calendriers publics', chemin: '/evenements', icone: <Event fontSize="large" />, couleur: CHARTE.jokerViolet },
 ]
 

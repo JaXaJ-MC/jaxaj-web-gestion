@@ -1,0 +1,112 @@
+import Add from '@mui/icons-material/Add'
+import Close from '@mui/icons-material/Close'
+import Remove from '@mui/icons-material/Remove'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Dialog from '@mui/material/Dialog'
+import IconButton from '@mui/material/IconButton'
+import Stack from '@mui/material/Stack'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
+import { type ReactNode, useState } from 'react'
+import { type Coupure, euros, eurosSignes } from '../api/caisse'
+import { ErreurApi } from '../api/client'
+
+interface Props {
+  titre: string
+  /** Ce qu'on dit au-dessus du comptage : de quelle caisse il s'agit, ce qui a été compté à l'ouverture… */
+  intro?: ReactNode
+  coupures: Coupure[]
+  /** Fonds compté à l'ouverture : à la fermeture, on montre en direct ce que la soirée a rapporté. */
+  fondsOuverture?: number
+  /** Champs propres à l'écran (libellé de la soirée, nom d'une caisse supplémentaire…). */
+  champs?: ReactNode
+  validation: string
+  /** Appelé avec le détail { "2000": 3 } et le commentaire ; une erreur lancée est affichée. */
+  onValider: (detail: Record<string, number>, commentaire: string) => Promise<void>
+  onFermer: () => void
+}
+
+/**
+ * Comptage des espèces, pensé pour le téléphone : plein écran, une ligne par billet ou pièce avec de grandes
+ * touches − et +, le total toujours visible en bas avec le bouton de validation. Montée seulement quand on compte :
+ * chaque ouverture repart d'un comptage vide.
+ */
+export function DialogueComptage({ titre, intro, coupures, fondsOuverture, champs, validation, onValider, onFermer }: Props) {
+  const [nombres, setNombres] = useState<Record<number, number>>({})
+  const [commentaire, setCommentaire] = useState('')
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [envoi, setEnvoi] = useState(false)
+
+  const total = coupures.reduce((t, c) => t + c.valeur * (nombres[c.valeur] ?? 0), 0)
+  const regler = (valeur: number, n: number) => setNombres((x) => ({ ...x, [valeur]: Math.max(0, Math.min(10000, n)) }))
+
+  const valider = async () => {
+    setEnvoi(true)
+    setErreur(null)
+    const detail = Object.fromEntries(Object.entries(nombres).filter(([, n]) => n > 0).map(([v, n]) => [v, n]))
+    try {
+      await onValider(detail, commentaire)
+    } catch (e) {
+      setErreur(e instanceof ErreurApi ? e.message : 'Enregistrement impossible : réessayez.')
+      setEnvoi(false)
+    }
+  }
+
+  return (
+    <Dialog open onClose={envoi ? undefined : onFermer} fullScreen slotProps={{ paper: { sx: { maxWidth: 560, mx: 'auto', width: '100%', height: '100%' } } }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <Stack direction="row" sx={{ alignItems: 'center', px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Typography variant="h2" sx={{ flex: 1, fontSize: '1.2rem' }}>{titre}</Typography>
+          <IconButton aria-label="Annuler" onClick={onFermer} disabled={envoi}><Close /></IconButton>
+        </Stack>
+
+        <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5 }}>
+          {intro && <Box sx={{ mb: 1.5 }}>{intro}</Box>}
+          {champs && <Stack spacing={1.5} sx={{ mb: 2 }}>{champs}</Stack>}
+          <Stack divider={<Box sx={{ borderTop: '1px solid', borderColor: 'divider' }} />}>
+            {coupures.map((c) => {
+              const n = nombres[c.valeur] ?? 0
+              return (
+                <Stack key={c.valeur} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.75 }}>
+                  <Typography sx={{ width: 64, fontWeight: 600 }}>{c.libelle}</Typography>
+                  <IconButton aria-label={`Un ${c.libelle} de moins`} onClick={() => regler(c.valeur, n - 1)} disabled={n === 0 || envoi}
+                    sx={{ width: 48, height: 48, bgcolor: 'action.hover' }}><Remove /></IconButton>
+                  <TextField value={n === 0 ? '' : n} placeholder="0" size="small" disabled={envoi}
+                    onChange={(e) => regler(c.valeur, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)}
+                    onFocus={(e) => e.target.select()}
+                    slotProps={{ htmlInput: { inputMode: 'numeric', pattern: '[0-9]*', 'aria-label': `Nombre de ${c.libelle}`, style: { textAlign: 'center', fontSize: '1.15rem', fontWeight: 600 } } }}
+                    sx={{ width: 84 }} />
+                  <IconButton aria-label={`Un ${c.libelle} de plus`} onClick={() => regler(c.valeur, n + 1)} disabled={envoi}
+                    sx={{ width: 48, height: 48, bgcolor: 'action.hover' }}><Add /></IconButton>
+                  <Typography sx={{ flex: 1, textAlign: 'right', color: n ? 'text.primary' : 'text.disabled', fontVariantNumeric: 'tabular-nums' }}>
+                    {euros(c.valeur * n)}
+                  </Typography>
+                </Stack>
+              )
+            })}
+          </Stack>
+          <TextField label="Remarque (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} fullWidth multiline minRows={2}
+            sx={{ mt: 2 }} disabled={envoi} slotProps={{ htmlInput: { maxLength: 500 } }} />
+        </Box>
+
+        <Box sx={{ borderTop: '1px solid', borderColor: 'divider', px: 2, py: 1.5, pb: 'max(12px, env(safe-area-inset-bottom))', bgcolor: 'background.paper' }}>
+          {erreur && <Alert severity="error" sx={{ mb: 1 }}>{erreur}</Alert>}
+          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="caption" color="text.secondary">Total compté</Typography>
+              <Typography sx={{ fontSize: '1.7rem', fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{euros(total)}</Typography>
+              {fondsOuverture !== undefined && (
+                <Typography variant="body2" color={total - fondsOuverture >= 0 ? 'success.main' : 'warning.main'}>
+                  Soirée : {eurosSignes(total - fondsOuverture)} (ouverture {euros(fondsOuverture)})
+                </Typography>
+              )}
+            </Box>
+            <Button variant="contained" size="large" onClick={valider} disabled={envoi} sx={{ minHeight: 56, px: 3 }}>{envoi ? 'Enregistrement…' : validation}</Button>
+          </Stack>
+        </Box>
+      </Box>
+    </Dialog>
+  )
+}

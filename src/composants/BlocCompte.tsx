@@ -29,6 +29,8 @@ const ROLES_COMPTE = [
   { droit: 'comptes:admin', libelle: 'Gérer les comptes', perimetre: false },
   { droit: 'membres:admin', libelle: 'Membres : tous les droits', perimetre: false },
   { droit: 'evenements:admin', libelle: 'Événements : tous les droits', perimetre: false },
+  { droit: 'caisse:tenir', libelle: 'Caisse : tenir la caisse (ouvrir et fermer celle de son chapitre)', perimetre: true },
+  { droit: 'caisse:admin', libelle: 'Caisse : administration (caisses supplémentaires, corrections, tableaux de bord)', perimetre: true },
   { droit: 'membres:gestion', libelle: 'Membres : gestion (les trois suivants)', perimetre: true },
   { droit: 'membres:inscription', libelle: 'Membres : inscription (nouvelles fiches et adhésions)', perimetre: true },
   { droit: 'membres:historique', libelle: 'Membres : historique (corriger adhésions et rôles, calculer les cotisations)', perimetre: true },
