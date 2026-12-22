@@ -54,11 +54,11 @@ export function Cadre() {
             <Apps />
           </IconButton>
           <Popover anchorEl={menuApps} open={!!menuApps} onClose={() => setMenuApps(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }} slotProps={{ paper: { sx: { borderRadius: 4, p: 1.5, mt: 0.5 } } }}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 92px)', gap: 0.5 }}>
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }} slotProps={{ paper: { sx: { borderRadius: '14px', p: 1, mt: 0.5, maxWidth: 'calc(100vw - 16px)' } } }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, maxWidth: 360 }}>
               {applications.map((a) => (
                 <ButtonBase key={a.cle} onClick={() => { setMenuApps(null); naviguer(a.chemin) }}
-                  sx={{ flexDirection: 'column', gap: 0.75, p: 1, borderRadius: 3, bgcolor: a.cle === courante ? 'action.selected' : 'transparent', '&:hover': { bgcolor: 'action.hover' } }}>
+                  sx={{ flexDirection: 'column', gap: 0.75, px: 1.75, py: 1.25, minWidth: 80, borderRadius: '10px', bgcolor: a.cle === courante ? 'action.selected' : 'transparent', '&:hover': { bgcolor: 'action.hover' } }}>
                   <Box sx={{ width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', color: '#fff', bgcolor: a.couleur }}>{a.icone}</Box>
                   <Typography variant="body2" sx={{ textAlign: 'center', lineHeight: 1.2, fontWeight: a.cle === courante ? 700 : 400 }}>{a.nom}</Typography>
                 </ButtonBase>
