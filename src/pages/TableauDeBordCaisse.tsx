@@ -10,7 +10,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { type TableauDeBord, euros, tableauDeBord } from '../api/caisse'
+import { type TableauDeBord, euros, nomComplet, tableauDeBord } from '../api/caisse'
 import { aLeDroit } from '../api/client'
 import { Pastille } from '../composants/Pastille'
 import { useTitre } from '../titre'
@@ -47,6 +47,12 @@ export function TableauDeBordCaisse() {
     const lignes = (donnees?.parMois ?? []).filter((m) => m.mois === cle)
     return { cle, libelle: MOIS[i], lignes, total: lignes.reduce((t, l) => t + l.recettes, 0) }
   }), [donnees, choix])
+  // L'évolution de la dette des notes : fin de mois, empilée par chapitre.
+  const detteMois = useMemo(() => mois.map((m) => {
+    const lignes = (donnees?.notes.parMois ?? []).filter((x) => x.mois === m.cle && x.solde > 0)
+    return { ...m, lignes, total: lignes.reduce((t, l) => t + l.solde, 0) }
+  }), [donnees, mois])
+  const maxiDette = Math.max(1, ...detteMois.map((m) => m.total))
   const maxi = Math.max(1, ...mois.map((m) => m.lignes.reduce((t, l) => t + Math.max(0, l.recettes), 0)))
   const couleurs = (id: string) => donnees?.chapitres.find((c) => c.id === id)?.couleurs[0] ?? '#888'
 
@@ -110,6 +116,53 @@ export function TableauDeBordCaisse() {
             ))}
           </Stack>
           <Typography variant="caption" color="text.secondary">Montants en euros, empilés par chapitre (couleur du chapitre).</Typography>
+
+          <Typography variant="h2" sx={{ fontSize: '1.1rem', pt: 1 }}>Notes à crédit</Typography>
+          <Stack direction="row" useFlexGap spacing={1.5} sx={{ flexWrap: 'wrap' }}>
+            <Chiffre titre="Dû aujourd'hui" valeur={euros(donnees.notes.global.enCours)} detail={`${donnees.notes.global.debiteurs} personne${donnees.notes.global.debiteurs > 1 ? 's' : ''}`} />
+            <Chiffre titre="Consommé à crédit" valeur={euros(donnees.notes.global.consomme)} detail="sur la période" />
+            <Chiffre titre="Réglé" valeur={euros(donnees.notes.global.regle)} detail="sur la période" />
+          </Stack>
+          <Stack spacing={0.5}>
+            {donnees.chapitres.map((c) => {
+              const n = donnees.notes.chapitres[c.id]
+              return n && (n.enCours > 0 || n.consomme > 0) ? (
+                <Stack key={c.id} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Pastille couleurs={c.couleurs} />
+                  <Typography sx={{ flex: 1 }}>{c.nom}</Typography>
+                  <Typography variant="body2" color="text.secondary">{n.debiteurs} pers.</Typography>
+                  <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{euros(n.enCours)}</Typography>
+                </Stack>
+              ) : null
+            })}
+          </Stack>
+
+          <Typography variant="body2" color="text.secondary">Dette fin de mois</Typography>
+          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'flex-end', height: 150, pt: 1 }}>
+            {detteMois.map((m) => (
+              <Stack key={m.cle} sx={{ alignItems: 'center', justifyContent: 'flex-end', flex: 1, height: '100%', minWidth: 0 }}>
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{m.total ? Math.round(m.total / 100) : ''}</Typography>
+                <Stack sx={{ width: '100%', justifyContent: 'flex-end', height: '78%' }} title={`${m.libelle} : ${euros(m.total)}`}>
+                  {m.lignes.map((l) => <Box key={l.chapitre} sx={{ width: '100%', height: `${(l.solde / maxiDette) * 100}%`, bgcolor: couleurs(l.chapitre), minHeight: 2 }} />)}
+                </Stack>
+                <Typography variant="caption" sx={{ fontSize: '0.65rem' }}>{m.libelle}</Typography>
+              </Stack>
+            ))}
+          </Stack>
+
+          <Typography variant="h2" sx={{ fontSize: '1.1rem', pt: 1 }}>Plus grosses notes</Typography>
+          {donnees.notes.mauvaisPayeurs.length === 0 && <Typography color="text.secondary">Aucune note en cours.</Typography>}
+          {donnees.notes.mauvaisPayeurs.map((d) => (
+            <Stack key={`${d.chapitre}-${d.personne}`} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.75, borderBottom: '1px solid', borderColor: 'divider' }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography noWrap sx={{ fontWeight: 600 }}>{nomComplet(d)}</Typography>
+                <Typography variant="body2" color="text.secondary" noWrap>
+                  {d.chapitreNom.replace('JaXaJ MC ', '')}{d.jours !== null && ` · depuis ${d.jours === 0 ? "aujourd'hui" : `${d.jours} jour${d.jours > 1 ? 's' : ''}`}`}
+                </Typography>
+              </Box>
+              <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }} color={d.jours !== null && d.jours > 60 ? 'warning.main' : 'text.primary'}>{euros(d.solde)}</Typography>
+            </Stack>
+          ))}
         </>
       )}
     </Stack>

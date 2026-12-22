@@ -96,6 +96,10 @@ export function Caisse() {
                   </Stack>
                 ))}
 
+                <Button component={Link} to={`/caisse/notes/${c.id}`} variant="outlined" sx={{ minHeight: 48, justifyContent: 'space-between' }}>
+                  <span>Notes à crédit</span>
+                  <span>{c.notesEnCours.total > 0 ? `${euros(c.notesEnCours.total)} dû · ${c.notesEnCours.personnes} pers.` : 'rien de dû'}</span>
+                </Button>
                 {!normale && (
                   <Button variant="contained" size="large" onClick={() => ouvrirDialogue({ type: 'ouvrir', chapitre: c, speciale: false })} sx={{ minHeight: 56 }}>
                     Ouvrir la caisse
@@ -139,6 +143,7 @@ export function Caisse() {
           </Typography>
         )}
         coupures={billets}
+        notes={action.type === 'fermer' ? { consomme: action.caisse.consommeCredit, reglements: action.caisse.reglements, enCours: liste.find((c) => c.id === action.caisse.chapitreId)?.notesEnCours.total ?? 0 } : undefined}
         initial={action.type === 'fermer' ? action.caisse.ouverture?.detail : undefined}
         habituels={(action.type === 'ouvrir' ? action.chapitre : liste.find((c) => c.id === action.caisse.chapitreId))?.dernierDetail}
         fondsOuverture={action.type === 'fermer' ? action.caisse.ouverture?.total ?? 0 : undefined}

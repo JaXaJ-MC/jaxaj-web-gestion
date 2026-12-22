@@ -24,6 +24,8 @@ interface Props {
   /** Fonds compté à l'ouverture : à la fermeture, on montre en direct ce que la soirée a rapporté. */
   fondsOuverture?: number
   /** Comptage de départ (à la fermeture : celui de l'ouverture, qu'on n'a plus qu'à ajuster). */
+  /** Les notes de la soirée (à la fermeture) : leur poids sur la recette. */
+  notes?: { consomme: number, reglements: number, enCours: number }
   initial?: Record<string, number>
   /** Billets et pièces vus lors du dernier comptage du chapitre : ceux hors de la plage usuelle sont proposés d'emblée. */
   habituels?: Record<string, number> | null
@@ -43,7 +45,7 @@ interface Props {
 /** Plage affichée d'emblée : de 50 € à 10 centimes. Le reste s'ajoute au-dessus ou en dessous. */
 const USUELLES = (v: number) => v >= 10 && v <= 5000
 
-export function DialogueComptage({ initial, habituels, titre, intro, coupures, fondsOuverture, champs, validation, onValider, onFermer }: Props) {
+export function DialogueComptage({ notes, initial, habituels, titre, intro, coupures, fondsOuverture, champs, validation, onValider, onFermer }: Props) {
   const [nombres, setNombres] = useState<Record<number, number>>(() => Object.fromEntries(Object.entries(initial ?? {}).map(([v, n]) => [Number(v), n])))
   const [etendues, setEtendues] = useState<Set<number>>(() => new Set(
     [...Object.entries(initial ?? {}), ...Object.entries(habituels ?? {})].filter(([, n]) => n > 0).map(([v]) => Number(v)).filter((v) => !USUELLES(v))))
@@ -82,6 +84,14 @@ export function DialogueComptage({ initial, habituels, titre, intro, coupures, f
 
         <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5 }}>
           {intro && <Box sx={{ mb: 1.5 }}>{intro}</Box>}
+          {notes && (
+            <Stack spacing={0.25} sx={{ mb: 2, p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
+              <Typography sx={{ fontWeight: 600 }}>Notes à crédit</Typography>
+              <Typography variant="body2">Consommé à crédit ce soir (pas dans la caisse) : <b>{euros(notes.consomme)}</b></Typography>
+              <Typography variant="body2">Règlements de notes encaissés (dans la caisse) : <b>{euros(notes.reglements)}</b></Typography>
+              <Typography variant="body2">Encore dû au chapitre, au total : <b>{euros(notes.enCours)}</b></Typography>
+            </Stack>
+          )}
           {champs && <Stack spacing={1.5} sx={{ mb: 2 }}>{champs}</Stack>}
           {auDessus && <Button onClick={() => ajouter(auDessus)} sx={{ mb: 0.5 }}>+ Ajouter les {auDessus.libelle}</Button>}
           <Stack divider={<Box sx={{ borderTop: '1px solid', borderColor: 'divider' }} />}>
@@ -119,7 +129,12 @@ export function DialogueComptage({ initial, habituels, titre, intro, coupures, f
               <Typography sx={{ fontSize: '1.7rem', fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{euros(total)}</Typography>
               {fondsOuverture !== undefined && (
                 <Typography variant="body2" color={total - fondsOuverture >= 0 ? 'success.main' : 'warning.main'}>
-                  Soirée : {eurosSignes(total - fondsOuverture)} (ouverture {euros(fondsOuverture)})
+                  Soirée : {eurosSignes(total - fondsOuverture)} en espèces (ouverture {euros(fondsOuverture)})
+                </Typography>
+              )}
+              {fondsOuverture !== undefined && notes && (notes.consomme > 0 || notes.reglements > 0) && (
+                <Typography variant="body2" color="text.secondary">
+                  Avec les notes : {eurosSignes(total - fondsOuverture - notes.reglements + notes.consomme)} de ventes
                 </Typography>
               )}
             </Box>

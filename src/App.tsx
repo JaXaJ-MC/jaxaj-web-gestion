@@ -14,6 +14,7 @@ const Fiche = lazy(() => import('./pages/Fiche').then((m) => ({ default: m.Fiche
 const FormulairePersonne = lazy(() => import('./pages/FormulairePersonne').then((m) => ({ default: m.FormulairePersonne })))
 const Organisations = lazy(() => import('./pages/Organisations').then((m) => ({ default: m.Organisations })))
 const Caisse = lazy(() => import('./pages/Caisse').then((m) => ({ default: m.Caisse })))
+const Notes = lazy(() => import('./pages/Notes').then((m) => ({ default: m.Notes })))
 const TableauDeBordCaisse = lazy(() => import('./pages/TableauDeBordCaisse').then((m) => ({ default: m.TableauDeBordCaisse })))
 const Groupes = lazy(() => import('./pages/Groupes').then((m) => ({ default: m.Groupes })))
 const Doublons = lazy(() => import('./pages/Doublons').then((m) => ({ default: m.Doublons })))
@@ -59,6 +60,7 @@ export default function App() {
               <Route path="membres/groupes" element={<Groupes />} />
               <Route path="evenements" element={<Agenda />} />
               <Route path="caisse" element={<Caisse />} />
+              <Route path="caisse/notes/:chapitre" element={<Notes />} />
               <Route path="caisse/tableau-de-bord" element={<TableauDeBordCaisse />} />
               <Route path="membres/organisations" element={<Organisations />} />
               {/* Anciennes adresses (favoris) : elles suivent. */}
