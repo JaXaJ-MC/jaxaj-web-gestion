@@ -66,7 +66,7 @@ export function FormulaireAdhesion() {
           ...(accueilSeul ? {} : { exemption }),
         },
       })
-      naviguer(`/personnes/${id}`)
+      naviguer(`/membres/personnes/${id}`)
     } catch (err) {
       setErreur((err as ErreurApi).message)
     } finally {

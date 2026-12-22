@@ -11,7 +11,7 @@ const quand = (iso: string) => new Date(iso).toLocaleString('fr-FR', { dateStyle
 
 function Qui({ a }: { a: Auteur | null }) {
   return a
-    ? <Link component={LienRouteur} to={`/personnes/${a.id}`} color="secondary">{a.nom}</Link>
+    ? <Link component={LienRouteur} to={`/membres/personnes/${a.id}`} color="secondary">{a.nom}</Link>
     : <Typography component="span" color="text.secondary">auteur inconnu</Typography>
 }
 

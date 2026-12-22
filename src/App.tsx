@@ -19,6 +19,11 @@ const Agenda = lazy(() => import('./pages/Agenda').then((m) => ({ default: m.Age
 const Tarifs = lazy(() => import('./pages/Tarifs').then((m) => ({ default: m.Tarifs })))
 const FormulaireAdhesion = lazy(() => import('./pages/FormulaireAdhesion').then((m) => ({ default: m.FormulaireAdhesion })))
 
+/** Une ancienne adresse redirigée vers la nouvelle, en gardant ce qui suit. */
+function Ancienne({ vers }: { vers: (lieu: ReturnType<typeof useLocation>) => string }) {
+  return <Navigate to={vers(useLocation())} replace />
+}
+
 const attente = <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}><CircularProgress /></Box>
 
 /** Pages réservées aux personnes connectées. */
@@ -42,16 +47,22 @@ export default function App() {
           <Route element={<Protege />}>
             <Route element={<Cadre />}>
               <Route index element={<Accueil />} />
-              <Route path="liste" element={<Recherche />} />
-              <Route path="personnes/nouvelle" element={<FormulairePersonne />} />
-              <Route path="personnes/:id" element={<Fiche />} />
-              <Route path="personnes/:id/modifier" element={<FormulairePersonne />} />
-              <Route path="personnes/:id/adhesion" element={<FormulaireAdhesion />} />
-              <Route path="tarifs" element={<Tarifs />} />
-              <Route path="doublons" element={<Doublons />} />
-              <Route path="groupes" element={<Groupes />} />
-              <Route path="agenda" element={<Agenda />} />
-              <Route path="organisations" element={<Organisations />} />
+              <Route path="membres" element={<Recherche />} />
+              <Route path="membres/personnes/nouvelle" element={<FormulairePersonne />} />
+              <Route path="membres/personnes/:id" element={<Fiche />} />
+              <Route path="membres/personnes/:id/modifier" element={<FormulairePersonne />} />
+              <Route path="membres/personnes/:id/adhesion" element={<FormulaireAdhesion />} />
+              <Route path="membres/tarifs" element={<Tarifs />} />
+              <Route path="membres/doublons" element={<Doublons />} />
+              <Route path="membres/groupes" element={<Groupes />} />
+              <Route path="evenements" element={<Agenda />} />
+              <Route path="membres/organisations" element={<Organisations />} />
+              {/* Anciennes adresses (favoris) : elles suivent. */}
+              <Route path="liste" element={<Ancienne vers={() => '/membres'} />} />
+              <Route path="agenda" element={<Ancienne vers={(l) => `/evenements${l.search}`} />} />
+              {['personnes/*', 'tarifs', 'groupes', 'doublons', 'organisations'].map((r) => (
+                <Route key={r} path={r} element={<Ancienne vers={(l) => `/membres${l.pathname}${l.search}`} />} />
+              ))}
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

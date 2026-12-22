@@ -196,7 +196,7 @@ export function Recherche() {
       {lignes && visibles.length === 0 && (
         <Card sx={{ p: 3, textAlign: 'center' }}>
           <Typography sx={{ mb: 2 }}>Personne ne correspond{saisie ? ` à « ${saisie} »` : ''}.</Typography>
-          <Button variant="contained" component={Link} to={`/personnes/nouvelle?nom=${encodeURIComponent(saisie)}`}>Créer une fiche</Button>
+          <Button variant="contained" component={Link} to={`/membres/personnes/nouvelle?nom=${encodeURIComponent(saisie)}`}>Créer une fiche</Button>
         </Card>
       )}
 
@@ -222,7 +222,7 @@ export function Recherche() {
               {visibles.map(({ l, adhesion: retenue }, i) => (
                 <ListItem key={l.id} disablePadding divider={i < visibles.length - 1}
                   sx={{ flexWrap: { xs: 'wrap', sm: 'nowrap' }, contentVisibility: 'auto', containIntrinsicSize: 'auto 64px' }}>
-                  <ListItemButton component={Link} to={`/personnes/${l.id}`} sx={{ flexDirection: 'column', alignItems: 'flex-start', py: 1.1, minWidth: 0, width: { xs: '100%', sm: 'auto' } }}>
+                  <ListItemButton component={Link} to={`/membres/personnes/${l.id}`} sx={{ flexDirection: 'column', alignItems: 'flex-start', py: 1.1, minWidth: 0, width: { xs: '100%', sm: 'auto' } }}>
                     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
                       <Typography sx={{ fontWeight: 600 }}>
                         <Surligne texte={[l.prenom, l.nom].filter(Boolean).join(' ')} mots={mots} />

@@ -111,7 +111,7 @@ export function Doublons() {
             <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: `repeat(${Math.min(g.fiches.length, 3)}, 1fr)` } }}>
               {g.fiches.map((f) => (
                 <Box key={f.id} sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                  <Link component={LienRouteur} to={`/personnes/${f.id}`} sx={{ fontWeight: 600 }}>{nom(f)}</Link>
+                  <Link component={LienRouteur} to={`/membres/personnes/${f.id}`} sx={{ fontWeight: 600 }}>{nom(f)}</Link>
                   <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
                     {f.type !== 'personne' && <Chip size="small" variant="outlined" label={TYPES_FICHE[f.type]} />}
                     {f.statut === 'disparu' && <Chip size="small" label={libelleDisparu(f.type)} />}

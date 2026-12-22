@@ -106,7 +106,7 @@ export function CalculCotisations({ personne, apres }: { personne: string, apres
                   </Typography>
                 ))}
                 <Typography variant="body2" sx={{ mt: 0.5 }}>
-                  Ajoutez le tarif dans <Link component={LienRouteur} to="/tarifs" color="inherit">Tarifs</Link> (pour cette association ou pour toutes), puis relancez le calcul.
+                  Ajoutez le tarif dans <Link component={LienRouteur} to="/membres/tarifs" color="inherit">Tarifs</Link> (pour cette association ou pour toutes), puis relancez le calcul.
                 </Typography>
               </Alert>
             )}

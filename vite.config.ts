@@ -12,10 +12,11 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: 'localhost',
+    // Seules les API passent par le proxy ; /membres/… et /evenements/… (sans /api) sont des pages de l'interface.
     proxy: {
       '/comptes': { target: COMPTES, rewrite: (p) => p.replace(/^\/comptes/, '') },
-      '/membres': { target: MEMBRES, rewrite: (p) => p.replace(/^\/membres/, '') },
-      '/evenements': { target: EVENEMENTS, rewrite: (p) => p.replace(/^\/evenements/, '') },
+      '^/membres/api': { target: MEMBRES, rewrite: (p) => p.replace(/^\/membres/, '') },
+      '^/evenements/(api|public)': { target: EVENEMENTS, rewrite: (p) => p.replace(/^\/evenements/, '') },
     },
   },
 })

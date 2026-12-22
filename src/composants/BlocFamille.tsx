@@ -78,7 +78,7 @@ export function BlocFamille({ personne }: { personne: string }) {
   const ligne = (l: LienFamille) => (
     <Stack key={l.id} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.3 }}>
       {l.nom
-        ? <Link component={LienRouteur} to={`/personnes/${l.personne}`} color="secondary">{l.nom}</Link>
+        ? <Link component={LienRouteur} to={`/membres/personnes/${l.personne}`} color="secondary">{l.nom}</Link>
         : <Typography color="text.secondary" component="span">une personne hors de votre périmètre</Typography>}
       {l.nature && <Typography variant="body2" color="text.secondary">({l.nature})</Typography>}
       {peutEcrire && <IconButton size="small" aria-label="Retirer ce lien" onClick={() => retirer(l)}><Close fontSize="small" /></IconButton>}

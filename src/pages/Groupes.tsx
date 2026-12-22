@@ -96,7 +96,7 @@ export function Groupes() {
           {[...g.membres].sort((a, b) => Number(enCours(b, jour)) - Number(enCours(a, jour)) || a.nom.localeCompare(b.nom, 'fr')).map((m) => (
             <LigneHistorique key={m.id} enCours={enCours(m, jour)}>
               {m.origine === 'fiche'
-                ? <Link component={LienRouteur} to={`/personnes/${m.entite}`} color="secondary" sx={{ fontWeight: 600 }}>{m.nom}</Link>
+                ? <Link component={LienRouteur} to={`/membres/personnes/${m.entite}`} color="secondary" sx={{ fontWeight: 600 }}>{m.nom}</Link>
                 : <Typography sx={{ fontWeight: 600 }}>{m.nom}</Typography>}
               {m.origine === 'organisation' && <Chip size="small" variant="outlined" label="JaXaJ" />}
               <Typography variant="body2" color="text.secondary">{periode(m)}</Typography>

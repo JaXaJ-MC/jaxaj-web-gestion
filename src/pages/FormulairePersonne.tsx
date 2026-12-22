@@ -31,7 +31,7 @@ const vide: Champs = { type: 'personne', sousType: '', dependDe: '', statut: 'ac
 
 const grille = { display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2 }
 
-/** Création (/personnes/nouvelle) ou modification (/personnes/:id/modifier) d'une fiche. */
+/** Création (/membres/personnes/nouvelle) ou modification (/membres/personnes/:id/modifier) d'une fiche. */
 export function FormulairePersonne() {
   const { id } = useParams()
   useTitre(id ? 'Modifier la fiche' : 'Nouvelle fiche')
@@ -119,7 +119,7 @@ export function FormulairePersonne() {
           categorie: `/api/categories/${categorie}`, debut: aujourdhuiIso(),
         } })
       }
-      naviguer(`/personnes/${p.id}`)
+      naviguer(`/membres/personnes/${p.id}`)
     } catch (err) {
       setErreur(err as ErreurApi)
     } finally {
@@ -208,7 +208,7 @@ export function FormulairePersonne() {
               <Alert severity="warning">
                 {homonymes.total === 1 ? 'Une fiche porte déjà ce nom' : `${homonymes.total} fiches portent déjà ce nom`} : vérifiez qu'il ne s'agit pas de la même personne avant d'en créer une autre.
                 {homonymes.visibles.map((h) => (
-                  <Box key={h.id}><Link component={LienRouteur} to={`/personnes/${h.id}`} color="inherit">{[h.prenom, h.nom].filter(Boolean).join(' ')}{h.surnom ? ` « ${h.surnom} »` : ''}</Link></Box>
+                  <Box key={h.id}><Link component={LienRouteur} to={`/membres/personnes/${h.id}`} color="inherit">{[h.prenom, h.nom].filter(Boolean).join(' ')}{h.surnom ? ` « ${h.surnom} »` : ''}</Link></Box>
                 ))}
                 {homonymes.total > homonymes.visibles.length && (
                   <Box sx={{ mt: 0.5 }}>{homonymes.total - homonymes.visibles.length} hors de votre périmètre : si c'est la même personne, demandez à un administrateur de lui ajouter l'adhésion plutôt que de créer un doublon.</Box>

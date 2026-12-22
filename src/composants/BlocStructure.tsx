@@ -24,7 +24,7 @@ export function BlocStructure({ id, sousType, structures, groupes, recharger }: 
   const chaine = ascendants(id, parent).map((a) => parNom.get(a)).filter((s): s is Structure => !!s)
   const enfants = structures.filter((s) => s.dependDe === id).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
   const lien = (s: Structure) => (s.origine === 'fiche'
-    ? <Link key={s.id} component={LienRouteur} to={`/personnes/${s.id}`} color="secondary">{s.nom}</Link>
+    ? <Link key={s.id} component={LienRouteur} to={`/membres/personnes/${s.id}`} color="secondary">{s.nom}</Link>
     : <span key={s.id}>{s.nom}</span>)
   const separe = (xs: Structure[], sep: string) => xs.flatMap((s, i) => (i ? [sep, lien(s)] : [lien(s)]))
 

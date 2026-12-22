@@ -80,7 +80,7 @@ export function Organisations() {
                 {au_dessus.length
                   ? <>dépend de {au_dessus.map((s, i) => (
                     <span key={s.id}>{i > 0 && ' › '}{s.origine === 'fiche'
-                      ? <Link component={LienRouteur} to={`/personnes/${s.id}`} color="secondary">{s.nom}</Link> : s.nom}</span>
+                      ? <Link component={LienRouteur} to={`/membres/personnes/${s.id}`} color="secondary">{s.nom}</Link> : s.nom}</span>
                   ))}</>
                   : 'sommet : ne dépend de personne'}
               </Typography>

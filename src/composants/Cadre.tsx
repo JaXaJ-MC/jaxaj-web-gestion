@@ -17,7 +17,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { deconnexion } from '../api/client'
 import { useSession } from '../api/session'
-import { applicationDe, applicationsDe } from '../applications'
+import { applicationDe, applicationsDe, racineDe } from '../applications'
 import { CHARTE } from '../theme'
 import { Logo } from './Embleme'
 
@@ -40,15 +40,15 @@ export function Cadre() {
     <>
       <AppBar position="sticky" elevation={0}>
         <Toolbar sx={{ gap: 1, minHeight: { xs: 56, sm: 64 } }}>
-          <Box component={Link} to="/" aria-label="Accueil" sx={{ display: 'flex', alignItems: 'center', mr: 2 }}><Logo hauteur={{ xs: 52, sm: 60 }} /></Box>
-          {!agenda && <Button component={NavLink} to="/liste" sx={lien}>Liste</Button>}
-          {creer && <Button component={NavLink} to="/personnes/nouvelle" sx={{ ...lien, display: { xs: 'none', sm: 'inline-flex' } }}>Nouvelle fiche</Button>}
-          {creer && <IconButton component={NavLink} to="/personnes/nouvelle" aria-label="Nouvelle fiche" sx={{ ...lien, display: { xs: 'inline-flex', sm: 'none' } }}>
+          <Box component={Link} to={racineDe(chemin)} aria-label="Accueil de l'application" sx={{ display: 'flex', alignItems: 'center', mr: 2 }}><Logo hauteur={{ xs: 52, sm: 60 }} /></Box>
+          {!agenda && <Button component={NavLink} to="/membres" sx={lien}>Liste</Button>}
+          {creer && <Button component={NavLink} to="/membres/personnes/nouvelle" sx={{ ...lien, display: { xs: 'none', sm: 'inline-flex' } }}>Nouvelle fiche</Button>}
+          {creer && <IconButton component={NavLink} to="/membres/personnes/nouvelle" aria-label="Nouvelle fiche" sx={{ ...lien, display: { xs: 'inline-flex', sm: 'none' } }}>
             <PersonAdd />
           </IconButton>}
-          {admin && <Button component={NavLink} to="/tarifs" sx={{ ...lien, display: { xs: 'none', sm: 'inline-flex' } }}>Tarifs</Button>}
-          {admin && <Button component={NavLink} to="/groupes" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>Groupes</Button>}
-          {admin && <Button component={NavLink} to="/doublons" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>Doublons</Button>}
+          {admin && <Button component={NavLink} to="/membres/tarifs" sx={{ ...lien, display: { xs: 'none', sm: 'inline-flex' } }}>Tarifs</Button>}
+          {admin && <Button component={NavLink} to="/membres/groupes" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>Groupes</Button>}
+          {admin && <Button component={NavLink} to="/membres/doublons" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>Doublons</Button>}
           <Box sx={{ flex: 1 }} />
           <IconButton color="inherit" aria-label="Applications" aria-haspopup="true" onClick={(e) => setMenuApps(e.currentTarget)}>
             <Apps />
@@ -71,10 +71,10 @@ export function Cadre() {
           <Menu anchorEl={menu} open={!!menu} onClose={() => setMenu(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
             <MenuItem disabled><ListItemText primary={utilisateur?.username} secondary="connecté" /></MenuItem>
-            {admin && <MenuItem onClick={() => { setMenu(null); naviguer('/tarifs') }}>Tarifs</MenuItem>}
-            {admin && <MenuItem onClick={() => { setMenu(null); naviguer('/organisations') }}>Organisations</MenuItem>}
-            {admin && <MenuItem onClick={() => { setMenu(null); naviguer('/groupes') }}>Groupes</MenuItem>}
-            {admin && <MenuItem onClick={() => { setMenu(null); naviguer('/doublons') }}>Doublons</MenuItem>}
+            {admin && <MenuItem onClick={() => { setMenu(null); naviguer('/membres/tarifs') }}>Tarifs</MenuItem>}
+            {admin && <MenuItem onClick={() => { setMenu(null); naviguer('/membres/organisations') }}>Organisations</MenuItem>}
+            {admin && <MenuItem onClick={() => { setMenu(null); naviguer('/membres/groupes') }}>Groupes</MenuItem>}
+            {admin && <MenuItem onClick={() => { setMenu(null); naviguer('/membres/doublons') }}>Doublons</MenuItem>}
             <MenuItem onClick={async () => { setMenu(null); await deconnexion(); naviguer('/connexion') }}>Déconnexion</MenuItem>
           </Menu>
         </Toolbar>

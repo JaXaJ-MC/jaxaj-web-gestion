@@ -115,8 +115,8 @@ export function Fiche() {
       )}
 
       <Stack direction="row" spacing={1}>
-        {detail && <Button variant="outlined" startIcon={<Edit />} component={LienRouteur} to={`/personnes/${id}/modifier`}>Modifier</Button>}
-        <Button variant="contained" startIcon={<Add />} component={LienRouteur} to={`/personnes/${id}/adhesion`}>Nouvelle adhésion</Button>
+        {detail && <Button variant="outlined" startIcon={<Edit />} component={LienRouteur} to={`/membres/personnes/${id}/modifier`}>Modifier</Button>}
+        <Button variant="contained" startIcon={<Add />} component={LienRouteur} to={`/membres/personnes/${id}/adhesion`}>Nouvelle adhésion</Button>
       </Stack>
 
       {gestion && aClore.length > 0 && (

@@ -101,7 +101,7 @@ export function BlocAppartenances({ id, type }: { id: string, type: 'personne' |
       </Typography>}
       {lignes.map((l) => (
         <Stack key={l.id} direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', py: 0.4 }}>
-          <Link component={LienRouteur} to={`/personnes/${l.fiche}`} color="secondary" sx={{ fontWeight: 600 }}>{l.nom}</Link>
+          <Link component={LienRouteur} to={`/membres/personnes/${l.fiche}`} color="secondary" sx={{ fontWeight: 600 }}>{l.nom}</Link>
           {l.role && <Typography variant="body2" color="text.secondary">({l.role})</Typography>}
           <Typography variant="body2" color="text.secondary">{periode(l.debut, l.fin)}</Typography>
           {peutEcrire && (
