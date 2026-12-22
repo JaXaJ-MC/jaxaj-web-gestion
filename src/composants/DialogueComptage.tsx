@@ -25,6 +25,8 @@ interface Props {
   fondsOuverture?: number
   /** Comptage de départ (à la fermeture : celui de l'ouverture, qu'on n'a plus qu'à ajuster). */
   /** Les notes de la soirée (à la fermeture) : leur poids sur la recette. */
+  /** Ce que la dernière fermeture a laissé (à l'ouverture) : l'écart avec le comptage s'affiche en direct. */
+  attendu?: number
   notes?: { consomme: number, reglements: number, enCours: number }
   initial?: Record<string, number>
   /** Billets et pièces vus lors du dernier comptage du chapitre : ceux hors de la plage usuelle sont proposés d'emblée. */
@@ -45,7 +47,7 @@ interface Props {
 /** Plage affichée d'emblée : de 50 € à 10 centimes. Le reste s'ajoute au-dessus ou en dessous. */
 const USUELLES = (v: number) => v >= 10 && v <= 5000
 
-export function DialogueComptage({ notes, initial, habituels, titre, intro, coupures, fondsOuverture, champs, validation, onValider, onFermer }: Props) {
+export function DialogueComptage({ attendu, notes, initial, habituels, titre, intro, coupures, fondsOuverture, champs, validation, onValider, onFermer }: Props) {
   const [nombres, setNombres] = useState<Record<number, number>>(() => Object.fromEntries(Object.entries(initial ?? {}).map(([v, n]) => [Number(v), n])))
   const [etendues, setEtendues] = useState<Set<number>>(() => new Set(
     [...Object.entries(initial ?? {}), ...Object.entries(habituels ?? {})].filter(([, n]) => n > 0).map(([v]) => Number(v)).filter((v) => !USUELLES(v))))
@@ -130,6 +132,11 @@ export function DialogueComptage({ notes, initial, habituels, titre, intro, coup
               {fondsOuverture !== undefined && (
                 <Typography variant="body2" color={total - fondsOuverture >= 0 ? 'success.main' : 'warning.main'}>
                   Soirée : {eurosSignes(total - fondsOuverture)} en espèces (ouverture {euros(fondsOuverture)})
+                </Typography>
+              )}
+              {attendu !== undefined && (
+                <Typography variant="body2" color={total === attendu ? 'success.main' : 'warning.main'}>
+                  {total === attendu ? `Conforme à la dernière fermeture (${euros(attendu)})` : `Dernière fermeture : ${euros(attendu)} · écart ${eurosSignes(total - attendu)}`}
                 </Typography>
               )}
               {fondsOuverture !== undefined && notes && (notes.consomme > 0 || notes.reglements > 0) && (

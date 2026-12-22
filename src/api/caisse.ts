@@ -7,7 +7,10 @@ export interface Caisse {
   ouverteLe: string, fermeeLe: string | null, soiree: string, etat: 'ouverte' | 'fermee'
   ouverture: Comptage | null, fermeture: Comptage | null, recettes: number | null, consommeCredit: number, reglements: number
 }
-export interface ChapitreCaisse { id: string, nom: string, couleurs: string[], couleurTexte: string | null, ouvertes: Caisse[], notesEnCours: { total: number, personnes: number }, dernierDetail: Record<string, number> | null, peutOuvrirSpeciale: boolean }
+export interface DerniereFermeture { total: number, detail: Record<string, number>, le: string, caisseId: string }
+export interface ChapitreCaisse {
+  id: string, nom: string, couleurs: string[], couleurTexte: string | null, ouvertes: Caisse[], derniereFermeture: DerniereFermeture | null, notesEnCours: { total: number, personnes: number }, dernierDetail: Record<string, number> | null, peutOuvrirSpeciale: boolean
+}
 export interface LigneTableau {
   id: string, nom: string, couleurs: string[], couleurTexte: string | null
   soirees: number, ouvertes: number, recettes: number, meilleure: number, moyenne: number | null, derniereOuverture: string | null

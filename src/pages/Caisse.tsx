@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import {
   type Caisse as CaisseT, type ChapitreCaisse, type Coupure, caisses, chapitres as chargerChapitres, coupures as chargerCoupures,
   euros, eurosSignes, fermerCaisse, ouvrirCaisse,
@@ -59,6 +59,8 @@ export function Caisse() {
     }
   }
 
+  // Une personne qui ne tient que la caisse d'un chapitre n'a pas de choix à faire : elle va droit à son parcours.
+  if (liste && liste.length === 1 && !aLeDroit('caisse', 'admin')) return <Navigate to={`/caisse/${liste[0].id}`} replace />
   if (erreur && !liste) return <Alert severity="error">{erreur}</Alert>
   if (!liste) return <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}><CircularProgress /></Box>
 
@@ -82,7 +84,7 @@ export function Caisse() {
                   <Typography variant="h2" sx={{ fontSize: '1.25rem' }}>{c.nom}</Typography>
                 </Stack>
 
-                {c.ouvertes.map((o) => (
+                {c.ouvertes.filter((o) => o.speciale).map((o) => (
                   <Stack key={o.id} spacing={1} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
                     <Box>
                       <Typography sx={{ fontWeight: 600 }}>{o.speciale ? o.nom : 'Caisse ouverte'}{o.libelle ? ` · ${o.libelle}` : ''}</Typography>
@@ -96,12 +98,18 @@ export function Caisse() {
                   </Stack>
                 ))}
 
-                <Button component={Link} to={`/caisse/notes/${c.id}`} variant="outlined" sx={{ minHeight: 48, justifyContent: 'space-between' }}>
+                {normale && (
+                  <Stack spacing={1} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
+                    <Typography variant="body2" color="text.secondary">Caisse ouverte {quand(normale.ouverteLe)} par {normale.ouverture?.par} · fonds {euros(normale.ouverture?.total ?? 0)}</Typography>
+                    <Button component={Link} to={`/caisse/${c.id}/soiree`} variant="contained" size="large" sx={{ minHeight: 52 }}>Reprendre la soirée</Button>
+                  </Stack>
+                )}
+                <Button component={Link} to={`/caisse/${c.id}/soiree`} variant="outlined" sx={{ minHeight: 48, justifyContent: 'space-between' }}>
                   <span>Notes à crédit</span>
                   <span>{c.notesEnCours.total > 0 ? `${euros(c.notesEnCours.total)} dû · ${c.notesEnCours.personnes} pers.` : 'rien de dû'}</span>
                 </Button>
                 {!normale && (
-                  <Button variant="contained" size="large" onClick={() => ouvrirDialogue({ type: 'ouvrir', chapitre: c, speciale: false })} sx={{ minHeight: 56 }}>
+                  <Button component={Link} to={`/caisse/${c.id}/ouverture`} variant="contained" size="large" sx={{ minHeight: 56 }}>
                     Ouvrir la caisse
                   </Button>
                 )}

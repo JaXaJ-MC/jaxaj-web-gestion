@@ -15,13 +15,15 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { alpha } from '@mui/material/styles'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import {
-  type Caisse, type ChapitreCaisse, type DetailNote, type PersonneNote, type StatutNote, annulerLigne, chapitres as chargerChapitres, consommer, decider,
+  type Caisse, type DetailNote, type PersonneNote, type StatutNote, annulerLigne, consommer, decider,
   demanderValidation, detailNote, enCentimes, euros, nomComplet, notes, regler,
-} from '../api/caisse'
-import { ErreurApi, aLeDroit } from '../api/client'
-import { useTitre } from '../titre'
+} from '../../api/caisse'
+import { ErreurApi, aLeDroit } from '../../api/client'
+import { useTitre } from '../../titre'
+import { nomCourt, useChapitre } from './useChapitre'
 
 const STATUTS: Record<StatutNote, { libelle: string, couleur: 'success' | 'warning' | 'error' | 'default' }> = {
   autorise: { libelle: 'Crédit ouvert', couleur: 'success' },
@@ -164,67 +166,157 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
   )
 }
 
-/** Les notes d'un chapitre : la liste des personnes (membres du chapitre d'abord), la recherche de toute autre fiche, et la fiche d'une note. */
-export function Notes() {
-  const { chapitre = '' } = useParams()
-  useTitre('Notes · Caisse')
-  const [info, setInfo] = useState<ChapitreCaisse | null>(null)
+type Niveau = 'rouge' | 'jaune' | null
+/** Rouge : au-dessus du seuil de rappel de la personne. Jaune : à partir de 80 % de ce seuil. */
+const niveau = (p: PersonneNote): Niveau => (p.solde > p.seuil ? 'rouge' : p.solde > 0 && p.solde >= 0.8 * p.seuil ? 'jaune' : null)
+
+/** Payer une note : la totalité d'un bouton, ou une partie. */
+function Paiement({ personne, onPayer, onFermer }: { personne: PersonneNote, onPayer: (montant: number | 'tout') => Promise<void>, onFermer: () => void }) {
+  const [partie, setPartie] = useState('')
+  const [occupe, setOccupe] = useState(false)
+  const montant = enCentimes(partie)
+  const trop = montant !== null && montant > personne.solde
+  const payer = async (m: number | 'tout') => { setOccupe(true); await onPayer(m); setOccupe(false) }
+  return (
+    <Dialog open onClose={onFermer} fullWidth maxWidth="xs">
+      <DialogTitle>{nomComplet(personne)}</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} sx={{ pt: 1 }}>
+          <Typography>Note en cours : <b>{euros(personne.solde)}</b></Typography>
+          <Button variant="contained" color="secondary" size="large" disabled={occupe} onClick={() => payer('tout')} sx={{ minHeight: 56 }}>Payer la totalité ({euros(personne.solde)})</Button>
+          <Stack direction="row" spacing={1}>
+            <TextField label="Ou une partie (€)" value={partie} onChange={(e) => setPartie(e.target.value)} slotProps={{ htmlInput: { inputMode: 'decimal' } }} sx={{ flex: 1 }}
+              error={trop} helperText={trop ? 'Plus que la note' : ' '} />
+            <Button variant="outlined" disabled={occupe || montant === null || trop} onClick={() => payer(montant!)} sx={{ minHeight: 56 }}>Encaisser</Button>
+          </Stack>
+        </Stack>
+      </DialogContent>
+      <DialogActions><Button onClick={onFermer}>Annuler</Button></DialogActions>
+    </Dialog>
+  )
+}
+
+/**
+ * Écran 3, celui de la soirée : les notes du chapitre, avec en rouge ceux qui ont dépassé leur seuil et en jaune ceux qui s'en approchent,
+ * et sur chaque ligne les boutons +1 €, +2,50 € et Payer. Le bouton « Clôturer » mène au comptage de fin.
+ * Sans caisse ouverte, l'écran ne fait que montrer les notes.
+ */
+export function Soiree() {
+  const { chapitre: id = '' } = useParams()
+  const naviguer = useNavigate()
+  useTitre('Soirée · Caisse')
+  const { chapitre: info, erreur: erreurChapitre, recharger } = useChapitre(id)
   const [personnes, setPersonnes] = useState<PersonneNote[] | null>(null)
   const [q, setQ] = useState('')
   const [choix, setChoix] = useState<string | null>(null)
+  const [paiement, setPaiement] = useState<PersonneNote | null>(null)
   const [caisseId, setCaisseId] = useState('')
+  const [alerte, setAlerte] = useState<string | null>(null)
+  const [cloture, setCloture] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
+  const [occupe, setOccupe] = useState(false)
 
   const chargerListe = useCallback((recherche: string) => {
-    notes(chapitre, recherche).then((r) => setPersonnes(r.personnes)).catch((e) => setErreur(message(e)))
-  }, [chapitre])
-  const chargerCaisses = useCallback(() => {
-    chargerChapitres().then((l) => {
-      const c = l.find((x) => x.id === chapitre) ?? null
-      setInfo(c)
-      setCaisseId((courante) => (c?.ouvertes.some((o) => o.id === courante) ? courante : c?.ouvertes[0]?.id ?? ''))
-    }).catch((e) => setErreur(message(e)))
-  }, [chapitre])
-  useEffect(() => { chargerCaisses() }, [chargerCaisses])
+    notes(id, recherche).then((r) => setPersonnes(r.personnes)).catch((e) => setErreur(message(e)))
+  }, [id])
   useEffect(() => {
     const t = setTimeout(() => chargerListe(q), q ? 250 : 0)
     return () => clearTimeout(t)
   }, [q, chargerListe])
+  if (info === null) return <Navigate to="/caisse" replace />
+  // La caisse choisie, sinon la caisse normale (ou la seule) ouverte.
+  const caisse: Caisse | null = info?.ouvertes.find((o) => o.id === caisseId) ?? info?.ouvertes.find((o) => !o.speciale) ?? info?.ouvertes[0] ?? null
+  const apres = () => { chargerListe(q); recharger() }
+  const agir = async (f: () => Promise<void>) => {
+    setOccupe(true)
+    setErreur(null)
+    try { await f(); apres() } catch (e) { setErreur(message(e)) } finally { setOccupe(false) }
+  }
+  const ajouter = (p: PersonneNote, centimes: number) => agir(async () => {
+    const r = await consommer(caisse!.id, p.id, centimes)
+    if (r.alerte) setAlerte(`${nomComplet(p)} : la note est à ${euros(r.solde)}${r.depassePlafond ? ', au-dessus du plafond de 50 €' : `, au-dessus de ${euros(r.seuil)}`}. Demandez-lui de régler avant de lui servir la suite.`)
+  })
+  const consomme = info?.ouvertes.reduce((t, o) => t + o.consommeCredit, 0) ?? 0
 
-  const caisse = info?.ouvertes.find((o) => o.id === caisseId) ?? null
   return (
-    <Stack spacing={2} sx={{ maxWidth: 560, mx: 'auto' }}>
-      <Button component={Link} to="/caisse" sx={{ alignSelf: 'flex-start' }}>← Caisse</Button>
-      <Typography variant="h1">Notes{info ? ` · ${info.nom.replace('JaXaJ MC ', '')}` : ''}</Typography>
+    <Stack spacing={1.5} sx={{ maxWidth: 560, mx: 'auto' }}>
+      {erreurChapitre && <Alert severity="error">{erreurChapitre}</Alert>}
+      <Box sx={{ position: 'sticky', top: { xs: 59, sm: 67 }, zIndex: 5, bgcolor: 'background.default', pt: 0.5, pb: 1, mx: -0.5, px: 0.5 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="h1" noWrap sx={{ fontSize: '1.5rem' }}>{info ? nomCourt(info.nom) : 'Notes'}</Typography>
+            <Typography variant="body2" color="text.secondary" noWrap>
+              {caisse
+                ? `Ouverte à ${new Date(caisse.ouverteLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · à crédit ce soir : ${euros(consomme)}`
+                : 'Aucune caisse ouverte : consultation seulement'}
+            </Typography>
+          </Box>
+          {caisse
+            ? <Button variant="outlined" color="warning" onClick={() => setCloture(true)} sx={{ minHeight: 44, flex: 'none' }}>Clôturer</Button>
+            : <Button component={Link} to={`/caisse/${id}`} sx={{ flex: 'none' }}>Accueil</Button>}
+        </Stack>
+      </Box>
+
       {erreur && <Alert severity="error" onClose={() => setErreur(null)}>{erreur}</Alert>}
-      {info && info.ouvertes.length === 0 && <Alert severity="warning">Aucune caisse ouverte : les notes se consultent, mais on ne peut ni ajouter ni régler.</Alert>}
       {info && info.ouvertes.length > 1 && (
-        <TextField select size="small" label="Caisse concernée" value={caisseId} onChange={(e) => setCaisseId(e.target.value)}>
+        <TextField select size="small" label="Caisse concernée" value={caisse?.id ?? ''} onChange={(e) => setCaisseId(e.target.value)}>
           {info.ouvertes.map((o) => <MenuItem key={o.id} value={o.id}>{o.speciale ? o.nom : 'Caisse principale'}</MenuItem>)}
         </TextField>
       )}
       {info && info.notesEnCours.total > 0 && (
-        <Typography color="text.secondary">Dû à ce chapitre : <b>{euros(info.notesEnCours.total)}</b> par {info.notesEnCours.personnes} personne{info.notesEnCours.personnes > 1 ? 's' : ''}.</Typography>
+        <Typography variant="body2" color="text.secondary">Dû à ce chapitre : <b>{euros(info.notesEnCours.total)}</b> par {info.notesEnCours.personnes} personne{info.notesEnCours.personnes > 1 ? 's' : ''}.</Typography>
       )}
       <TextField label="Chercher une personne" placeholder="Nom, prénom, surnom" value={q} onChange={(e) => setQ(e.target.value)} fullWidth type="search" />
       {!personnes && <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 120 }}><CircularProgress /></Box>}
       {personnes && personnes.length === 0 && <Typography color="text.secondary">{q ? 'Aucune fiche ne correspond.' : 'Personne pour le moment : cherchez un nom.'}</Typography>}
-      <Stack>
-        {personnes?.map((p) => (
-          <Stack key={p.id} direction="row" spacing={1} onClick={() => setChoix(p.id)} role="button" tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter') setChoix(p.id) }}
-            sx={{ alignItems: 'center', py: 1.25, borderBottom: '1px solid', borderColor: 'divider', cursor: 'pointer', minHeight: 56 }}>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography noWrap sx={{ fontWeight: 600 }}>{nomComplet(p)}</Typography>
-              {p.statut !== 'autorise' && <Chip size="small" label={STATUTS[p.statut].libelle} color={STATUTS[p.statut].couleur} variant="outlined" />}
+
+      <Stack spacing={0.75}>
+        {personnes?.map((p) => {
+          const n = niveau(p)
+          const actions = caisse && p.statut === 'autorise'
+          return (
+            <Box key={p.id} sx={(t) => ({
+              p: 1.25, borderRadius: 2, borderLeft: '5px solid', borderLeftColor: n === 'rouge' ? 'error.main' : n === 'jaune' ? 'warning.main' : 'transparent',
+              bgcolor: n === 'rouge' ? alpha(t.palette.error.main, 0.16) : n === 'jaune' ? alpha(t.palette.warning.main, 0.14) : 'action.hover',
+            })}>
+              <Stack direction="row" spacing={1} onClick={() => setChoix(p.id)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') setChoix(p.id) }}
+                sx={{ alignItems: 'center', cursor: 'pointer', minHeight: 40 }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography noWrap sx={{ fontWeight: 600 }}>{nomComplet(p)}</Typography>
+                  {p.statut !== 'autorise' && <Chip size="small" label={STATUTS[p.statut].libelle} color={STATUTS[p.statut].couleur} variant="outlined" />}
+                </Box>
+                <Typography sx={{ fontWeight: 700, fontSize: '1.15rem', fontVariantNumeric: 'tabular-nums' }} color={p.solde > 0 ? 'text.primary' : 'text.disabled'}>{euros(p.solde)}</Typography>
+              </Stack>
+              {actions && (
+                <Stack direction="row" spacing={0.75} sx={{ mt: 0.75 }}>
+                  <Button variant="contained" disabled={occupe} onClick={() => ajouter(p, 100)} sx={{ flex: 1, minHeight: 46, fontWeight: 700 }}>+1 €</Button>
+                  <Button variant="contained" disabled={occupe} onClick={() => ajouter(p, 250)} sx={{ flex: 1, minHeight: 46, fontWeight: 700 }}>+2,50 €</Button>
+                  <Button variant="outlined" color="secondary" disabled={occupe || p.solde <= 0} onClick={() => setPaiement(p)} sx={{ flex: 1, minHeight: 46, fontWeight: 700 }}>Payer</Button>
+                </Stack>
+              )}
             </Box>
-            <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }} color={p.solde > p.seuil ? 'warning.main' : p.solde > 0 ? 'text.primary' : 'text.disabled'}>
-              {euros(p.solde)}
-            </Typography>
-          </Stack>
-        ))}
+          )
+        })}
       </Stack>
-      {choix && <FicheNote chapitre={chapitre} personne={choix} caisse={caisse} onFermer={() => setChoix(null)} onChange={() => { chargerListe(q); chargerCaisses() }} />}
+
+      {choix && <FicheNote chapitre={id} personne={choix} caisse={caisse} onFermer={() => setChoix(null)} onChange={apres} />}
+      {paiement && caisse && (
+        <Paiement personne={paiement} onFermer={() => setPaiement(null)}
+          onPayer={async (m) => { await agir(async () => { await regler(caisse.id, paiement.id, m); setPaiement(null) }) }} />
+      )}
+      <Dialog open={alerte !== null} onClose={() => setAlerte(null)}>
+        <DialogTitle>Note élevée</DialogTitle>
+        <DialogContent><Typography>{alerte}</Typography></DialogContent>
+        <DialogActions><Button variant="contained" onClick={() => setAlerte(null)}>Compris</Button></DialogActions>
+      </Dialog>
+      <Dialog open={cloture} onClose={() => setCloture(false)}>
+        <DialogTitle>Clôturer la caisse ?</DialogTitle>
+        <DialogContent><Typography>On passe au comptage de fin de soirée. Les notes ne pourront plus être saisies tant qu'une caisse n'est pas ouverte.</Typography></DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCloture(false)}>Pas encore</Button>
+          <Button variant="contained" color="warning" onClick={() => naviguer(`/caisse/${id}/cloture${caisse && caisse.speciale ? `?caisse=${caisse.id}` : ''}`)}>Clôturer</Button>
+        </DialogActions>
+      </Dialog>
     </Stack>
   )
 }
