@@ -43,7 +43,7 @@ flowchart TD
     end
     subgraph C["Caisse"]
         caisse["/caisse puis /caisse/:chapitre et ses écrans"]
-        tableau["/caisse/tableau-de-bord"]
+        tableau["Tableau de bord"]
     end
 
     ancien["Anciennes adresses : /liste, /agenda, /personnes/…, /tarifs, /groupes, /doublons, /organisations"] -. "redirigées" .-> membres
@@ -91,25 +91,23 @@ flowchart TD
     entree["/caisse"] --> nb{"Chapitres dont le compte tient la caisse"}
     nb -- "un seul (administrateur ou non)" --> e1
     nb -- "plusieurs" --> hub["Hub : une carte par chapitre et les dernières soirées"]
-    hub --> e1["Écran 1 /caisse/:chapitre : dernière fermeture, notes en cours"]
+    hub --> e1["Écran 1 : accueil du chapitre, dernière fermeture, notes en cours"]
     e1 --> ouverte{"Une caisse normale est ouverte ?"}
     ouverte -- non --> bo["Bouton : Ouvrir la caisse"]
     ouverte -- oui --> br["Bouton : Reprendre la soirée"]
-    bo --> e2["Écran 2 …/ouverture : comptage du fonds de caisse"]
+    bo --> e2["Écran 2 : comptage du fonds de caisse"]
     e2 -. "caisse déjà ouverte" .-> e3
-    e2 -- "Ouvrir" --> e3["Écran 3 …/soiree : notes, +1 €, +2,50 €, Payer"]
+    e2 -- "Ouvrir" --> e3["Écran 3 : notes, +1 €, +2,50 €, Payer"]
     br --> e3
     e1 -- "Voir les notes" --> e3
-    e3 -- "Clôturer, après confirmation" --> e4["Écran 4 …/cloture : comptage de fin"]
+    e3 -- "Clôturer, après confirmation" --> e4["Écran 4 : comptage de fin"]
     e4 -. "aucune caisse ouverte" .-> e1
     e4 -- "Fermer la fenêtre" --> e3
     e4 -- "Fermer" --> e1
-    e1 -- "résultat de la soirée affiché après la fermeture" --> e1
 
-    e1 -- "caisse:admin" --> td["/caisse/tableau-de-bord"]
-    td -- "Retour à la caisse" --> entree
+    e1 -- "caisse:admin" --> tdb["Tableau de bord"]
+    tdb -- "Retour à la caisse" --> entree
     e1 -- "caisse:admin" --> sup["Caisses supplémentaires : bar, entrée, merch"]
-    sup -- "ouvrir ou fermer" --> sup
     sup -- "Notes" --> e3
 ```
 
