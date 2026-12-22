@@ -5,6 +5,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { FournisseurSession, useSession } from './api/session'
 import { Cadre } from './composants/Cadre'
+import { Accueil } from './pages/Accueil'
 import { Connexion } from './pages/Connexion'
 import { Recherche } from './pages/Recherche'
 
@@ -40,7 +41,8 @@ export default function App() {
           <Route path="/connexion" element={<Connexion />} />
           <Route element={<Protege />}>
             <Route element={<Cadre />}>
-              <Route index element={<Recherche />} />
+              <Route index element={<Accueil />} />
+              <Route path="liste" element={<Recherche />} />
               <Route path="personnes/nouvelle" element={<FormulairePersonne />} />
               <Route path="personnes/:id" element={<Fiche />} />
               <Route path="personnes/:id/modifier" element={<FormulairePersonne />} />
