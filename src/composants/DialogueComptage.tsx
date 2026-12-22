@@ -5,6 +5,9 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
@@ -47,6 +50,7 @@ export function DialogueComptage({ initial, habituels, titre, intro, coupures, f
   const [commentaire, setCommentaire] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
   const [envoi, setEnvoi] = useState(false)
+  const [aConfirmer, setAConfirmer] = useState(false)
 
   const affichees = coupures.filter((c) => USUELLES(c.valeur) || etendues.has(c.valeur))
   const auDessus = coupures.filter((c) => c.valeur > 5000 && !etendues.has(c.valeur)).at(-1)  // la plus proche de la plage
@@ -56,6 +60,7 @@ export function DialogueComptage({ initial, habituels, titre, intro, coupures, f
   const regler = (valeur: number, n: number) => setNombres((x) => ({ ...x, [valeur]: Math.max(0, Math.min(10000, n)) }))
 
   const valider = async () => {
+    setAConfirmer(false)
     setEnvoi(true)
     setErreur(null)
     const detail = Object.fromEntries(Object.entries(nombres).filter(([, n]) => n > 0).map(([v, n]) => [v, n]))
@@ -118,10 +123,20 @@ export function DialogueComptage({ initial, habituels, titre, intro, coupures, f
                 </Typography>
               )}
             </Box>
-            <Button variant="contained" size="large" onClick={valider} disabled={envoi} sx={{ minHeight: 56, px: 3 }}>{envoi ? 'Enregistrement…' : validation}</Button>
+            <Button variant="contained" size="large" onClick={() => (fondsOuverture !== undefined && total === fondsOuverture ? setAConfirmer(true) : valider())} disabled={envoi} sx={{ minHeight: 56, px: 3 }}>{envoi ? 'Enregistrement…' : validation}</Button>
           </Stack>
         </Box>
       </Box>
+      <Dialog open={aConfirmer} onClose={() => setAConfirmer(false)}>
+        <DialogTitle>Aucune recette ?</DialogTitle>
+        <DialogContent>
+          <Typography>Le total compté ({euros(total)}) est exactement le fonds d'ouverture : la soirée n'a rien rapporté. Est-ce bien le cas, et avez-vous recompté ?</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAConfirmer(false)}>Recompter</Button>
+          <Button variant="contained" onClick={valider}>Oui, fermer</Button>
+        </DialogActions>
+      </Dialog>
     </Dialog>
   )
 }
