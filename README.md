@@ -61,7 +61,7 @@ Adresse e-mail et mot de passe d'un compte de l'appli comptes. Les comptes se cr
 
 ### Membres (`/membres`)
 
-Réservée aux comptes qui ont un droit `membres:…`. Les règles métier (cotisations, tarifs, droits) sont documentées dans `jaxaj-membres/docs/`.
+Réservée aux comptes qui ont un droit `membres:…`. Les règles métier (cotisations, tarifs, droits) sont documentées dans `jaxaj-api-membres/docs/`.
 
 - **Liste** (`/membres`) : toutes les personnes visibles, avec l'état de la cotisation du mois (flèches pour un mois passé, « Payé en <mois> »). Une barre de recherche à pastilles : le texte cherche dans le nom, le prénom et le surnom (sans accents ni majuscules, surligné) ; les pastilles filtrent par type de fiche, sous-type, « descend de » (toute la descendance d'un club ou d'une association dans l'arbre), groupe (une alliance), état, association, niveau ou rôle. Un menu « Trier par ». Les fiches incomplètes portent un anneau de complétude, les fiches « partis ou dissous » sont à part.
 - **Fiche** (`/membres/personnes/:id`) : pour un club ou une association, son sous-type, de qui elle dépend et ce qui dépend d'elle ; pour une personne, sa famille (liens vers un membre) et ses appartenances à des groupes ; coordonnées (si le droit de voir le détail), temps de full patch et anniversaire, adhésions (changer de niveau, clore, corriger les dates et l'exemption), rôles (attribuer, fin de mandat, corriger), cotisations regroupées par année avec le dû, le réglé et le reste, accès du jour, compte de connexion, traçabilité (qui a créé et modifié la fiche).
@@ -75,7 +75,7 @@ Réservée à `evenements:admin`. Trois onglets : **Événements** (uniques ou s
 
 ### Caisse (`/caisse`)
 
-Pour les comptes qui ont `caisse:tenir` ou `caisse:admin`, éventuellement limités à un chapitre. Conçue pour le téléphone : grandes touches, une action par écran. L'état de la caisse vient du serveur et non du chemin suivi : on peut recharger la page ou changer de téléphone, on retombe sur le bon écran. Détail des règles dans `jaxaj-caisse/README.md`.
+Pour les comptes qui ont `caisse:tenir` ou `caisse:admin`, éventuellement limités à un chapitre. Conçue pour le téléphone : grandes touches, une action par écran. L'état de la caisse vient du serveur et non du chemin suivi : on peut recharger la page ou changer de téléphone, on retombe sur le bon écran. Détail des règles dans `jaxaj-api-caisse/README.md`.
 
 - **Entrée** (`/caisse`) : une personne qui ne tient qu'un chapitre va directement à l'écran 1 de ce chapitre. Qui en tient plusieurs (l'administration) voit une carte par chapitre (caisse ouverte ou fermée, notes en cours) et les dernières soirées.
 - **Écran 1, accueil du chapitre** (`/caisse/:chapitre`) : la dernière fermeture (ce qu'il doit y avoir en caisse), les notes en cours, et un seul gros bouton : « Ouvrir la caisse », ou « Reprendre la soirée » si une caisse est ouverte. Après une fermeture, le résultat de la soirée. Pour l'administration : le lien « Tableau de bord » et la section « Caisses supplémentaires » (bar, entrée, merch : ouvrir, fermer).
@@ -125,7 +125,7 @@ Calculé dans `src/fullPatch.ts` d'après les adhésions de catégorie full patc
 
 ## Droits : ce que l'interface masque, et ce qu'elle ne garantit pas
 
-Chaque bouton d'écriture suit la capacité qui lui correspond (`peut('inscription' | 'historique' | 'tresorerie', association)` et `aLeDroit(application, rôle…)` dans `src/api/client.ts`) : nouvelle fiche et adhésion pour l'inscription, corrections, rôles et calcul pour l'historique, « Payé » pour la trésorerie, tenir ou administrer une caisse pour la caisse. C'est du confort : le serveur refuse de toute façon ce que le compte n'a pas le droit de faire, et n'envoie que ce qu'il peut voir. Les droits sont de la forme `application:rôle` ou `application:rôle:périmètre` (le périmètre est l'identifiant d'une association ou d'un chapitre). Voir `jaxaj-membres/docs/droits.md` et `jaxaj-caisse/README.md`.
+Chaque bouton d'écriture suit la capacité qui lui correspond (`peut('inscription' | 'historique' | 'tresorerie', association)` et `aLeDroit(application, rôle…)` dans `src/api/client.ts`) : nouvelle fiche et adhésion pour l'inscription, corrections, rôles et calcul pour l'historique, « Payé » pour la trésorerie, tenir ou administrer une caisse pour la caisse. C'est du confort : le serveur refuse de toute façon ce que le compte n'a pas le droit de faire, et n'envoie que ce qu'il peut voir. Les droits sont de la forme `application:rôle` ou `application:rôle:périmètre` (le périmètre est l'identifiant d'une association ou d'un chapitre). Voir `jaxaj-api-membres/docs/droits.md` et `jaxaj-api-caisse/README.md`.
 
 Des droits aux applications visibles : le jeton porte une liste de droits `application:rôle[:périmètre]`, et l'interface en déduit les applications et les boutons.
 
@@ -163,7 +163,7 @@ Un périmètre limite le droit à une association ou à un chapitre (son identif
 
 ## Paramétrer et étendre
 
-- **Ajouter une application** : une entrée dans `APPLICATIONS` de `src/applications.tsx` (clé = préfixe des droits, nom, description, chemin, icône, couleur de la tuile) ; ses routes dans `src/App.tsx`, sous `<Cadre />` ; sa clé dans le type `Application` et la liste des droits qui ouvrent l'interface (`Protege` dans `src/App.tsx`) ; l'API dans `src/api/` (`api('<application>', '/api/…')`) ; une règle de proxy dans `vite.config.ts` pour `^/<application>/api`. Côté serveur : un bloc nginx `<application>/api` (dépôt `infra-dedibox`). Le menu et l'accueil se mettent à jour tout seuls.
+- **Ajouter une application** : une entrée dans `APPLICATIONS` de `src/applications.tsx` (clé = préfixe des droits, nom, description, chemin, icône, couleur de la tuile) ; ses routes dans `src/App.tsx`, sous `<Cadre />` ; sa clé dans le type `Application` et la liste des droits qui ouvrent l'interface (`Protege` dans `src/App.tsx`) ; l'API dans `src/api/` (`api('<application>', '/api/…')`) ; une règle de proxy dans `vite.config.ts` pour `^/<application>/api`. Côté serveur : un bloc nginx `<application>/api` (dépôt `jaxaj-infra`). Le menu et l'accueil se mettent à jour tout seuls.
 - **Droits proposés dans « Modifier les droits »** : la liste `ROLES_COMPTE` de `src/composants/BlocCompte.tsx` (`perimetre: true` = on peut limiter à des associations ou chapitres).
 - **Variables** : `COMPTES_URL`, `MEMBRES_URL`, `EVENEMENTS_URL`, `CAISSE_URL` changent l'adresse des API relayées par Vite en développement (par défaut `http://127.0.0.1:8000` à `8003`).
 - **Titre de l'onglet** : `useTitre('Ma page')` (`src/titre.ts`) à poser dans chaque page.
@@ -174,13 +174,13 @@ Node 24 (`nvm use 24` ; le Node par défaut de certains postes est trop ancien).
 
 ```sh
 # appli comptes (COOKIE_CHEMIN=/comptes/api/connexion, URL_PUBLIQUE=http://localhost:5173/comptes)
-php -S 127.0.0.1:8000 -t ../jaxaj-comptes/public
+php -S 127.0.0.1:8000 -t ../jaxaj-api-comptes/public
 # API membres, avec JWT_PUBLIC_KEY = clé publique de l'appli comptes
-php -S 127.0.0.1:8001 -t ../jaxaj-membres/api/public
+php -S 127.0.0.1:8001 -t ../jaxaj-api-membres/api/public
 # API événements
-php -S 127.0.0.1:8002 -t ../jaxaj-evenements/api/public
+php -S 127.0.0.1:8002 -t ../jaxaj-api-evenements/api/public
 # API caisse
-php -S 127.0.0.1:8003 -t ../jaxaj-caisse/api/public
+php -S 127.0.0.1:8003 -t ../jaxaj-api-caisse/api/public
 
 npm install
 npm run dev     # http://localhost:5173, relaie les API vers les ports ci-dessus
@@ -200,7 +200,7 @@ Il n'y a pas de tests automatisés de l'interface : les règles métier sont tes
 
 ## Déploiement
 
-Une poussée sur `main` lance GitHub Actions (`.github/workflows/verification-deploiement.yml`) : lint et construction, puis, si tout passe, une connexion SSH à la Dédibox avec une clé qui ne peut lancer que `jaxaj-deployer gestion`. Ce script récupère `main`, construit (`npm ci`, `npm run build`), et publie `dist/` dans `/var/www/jaxaj/gestion` par `jaxaj-publier` (le seul accès root autorisé), servi par nginx avec repli sur `index.html`. Voir `infra-dedibox`.
+Une poussée sur `main` lance GitHub Actions (`.github/workflows/verification-deploiement.yml`) : lint et construction, puis, si tout passe, une connexion SSH à la Dédibox avec une clé qui ne peut lancer que `jaxaj-deployer gestion`. Ce script récupère `main`, construit (`npm ci`, `npm run build`), et publie `dist/` dans `/var/www/jaxaj/gestion` par `jaxaj-publier` (le seul accès root autorisé), servi par nginx avec repli sur `index.html`. Voir `jaxaj-infra`.
 
 **Ordre** : quand une évolution touche une API et l'interface, pousser l'API d'abord, puis l'interface ; sinon l'interface appelle une route qui n'existe pas encore.
 

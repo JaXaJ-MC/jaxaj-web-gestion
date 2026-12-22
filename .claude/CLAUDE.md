@@ -1,6 +1,6 @@
-# jaxaj-gestion : repères pour reprendre le projet
+# jaxaj-web-gestion : repères pour reprendre le projet
 
-Interface React de tout l'outil de gestion du club JaXaJ MC (membres, événements, caisse). Elle n'a ni base ni règle métier : elle appelle les API des dépôts voisins (`jaxaj-comptes`, `jaxaj-membres`, `jaxaj-evenements`, `jaxaj-caisse`, tous dans `/Users/ymi/Projects/jaxaj/`, organisation GitHub `JaXaJ-MC`). Le README décrit les écrans et l'usage ; ce fichier dit comment travailler dans le code et ce qui a été décidé avec l'utilisateur.
+Interface React de tout l'outil de gestion du club JaXaJ MC (membres, événements, caisse). Elle n'a ni base ni règle métier : elle appelle les API des dépôts voisins (`jaxaj-api-comptes`, `jaxaj-api-membres`, `jaxaj-api-evenements`, `jaxaj-api-caisse`, tous dans `/Users/ymi/Projects/jaxaj/`, organisation GitHub `JaXaJ-MC`). Le README décrit les écrans et l'usage ; ce fichier dit comment travailler dans le code et ce qui a été décidé avec l'utilisateur.
 
 ## Pile et commandes
 
@@ -8,7 +8,7 @@ React 19, TypeScript 7, Vite 8, MUI 9 (thème sombre), react-router 8, dayjs, MU
 
 - Vérifier : `npx tsc -b`, `npx oxlint src` (la CI le lance), `npx vite build`. Aucun test d'interface.
 - Lancer : `npx vite` sur http://localhost:5173 ; les API en `php -S 127.0.0.1:800x -t public` (comptes 8000, membres 8001, événements 8002, caisse 8003 ; celle des événements ne démarre pas toute seule) avec `APP_ENV=dev` et `DATABASE_URL=postgresql://test@127.0.0.1:54329/jaxaj_dev?serverVersion=15&charset=utf8`. Postgres.app, port 54329, base `jaxaj_dev`, binaires dans `/Applications/Postgres.app/Contents/Versions/15/bin` (hors du PATH).
-- Compte de test local : `essai@jaxaj.local` (mot de passe : voir la mémoire de l’utilisateur et le CLAUDE.md privé de `infra-dedibox`, jamais dans un dépôt public) (compte de développement, droits comptes, membres, événements et caisse en administrateur). **Chaque fois que j'ouvre une page localhost dans le navigateur de l'utilisateur (`open http://localhost…`), je lui redonne dans le même message l'adresse, ce compte et ce mot de passe.**
+- Compte de test local : `essai@jaxaj.local` (mot de passe : voir la mémoire de l’utilisateur et le CLAUDE.md privé de `jaxaj-infra`, jamais dans un dépôt public) (compte de développement, droits comptes, membres, événements et caisse en administrateur). **Chaque fois que j'ouvre une page localhost dans le navigateur de l'utilisateur (`open http://localhost…`), je lui redonne dans le même message l'adresse, ce compte et ce mot de passe.**
 - Droits dans le jeton : après un changement de droits, se déconnecter puis se reconnecter. Pour tester une autre vue, changer `compte.attribution` en local (application, rôle, périmètre = UUID d'organisation), puis rétablir.
 - Piège zsh : ne pas stocker une commande `psql` avec ses options dans une variable ; utiliser une fonction `q() { psql … "$@"; }`. Sur macOS, `sed -i ''`.
 
@@ -56,7 +56,7 @@ React 19, TypeScript 7, Vite 8, MUI 9 (thème sombre), react-router 8, dayjs, MU
 
 ## Travailler avec l'utilisateur
 
-- **Demander avant de pousser**, et pousser dans l'ordre : membres, puis étape serveur éventuelle, événements, caisse, calendrier, **gestion en dernier**. Vérifier la CI et la réponse en ligne après chaque poussée. Les dépôts `infra-dedibox` (privé, déployé à la main) sont poussés à part.
+- **Demander avant de pousser**, et pousser dans l'ordre : membres, puis étape serveur éventuelle, événements, caisse, calendrier, **gestion en dernier**. Vérifier la CI et la réponse en ligne après chaque poussée. Les dépôts `jaxaj-infra` (privé, déployé à la main) sont poussés à part.
 - Commits : identité git `MaXo2` (`git -c user.name=MaXo2 commit`), message terminé par `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - **Jamais de secret dans le dépôt** (mots de passe d'application Gmail, clé Google Places, clés de déploiement). Pas de données personnelles dans des dépôts publics.
 - Je n'ai pas de sudo sur la Dédibox : j'écris les commandes ou scripts, l'utilisateur les lance (`scp` puis `ssh -t maxo@51.159.2.167 'sudo bash ~/installation/installer.sh <étapes>'`).
