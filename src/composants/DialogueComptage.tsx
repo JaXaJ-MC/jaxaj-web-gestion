@@ -20,6 +20,10 @@ interface Props {
   coupures: Coupure[]
   /** Fonds compté à l'ouverture : à la fermeture, on montre en direct ce que la soirée a rapporté. */
   fondsOuverture?: number
+  /** Comptage de départ (à la fermeture : celui de l'ouverture, qu'on n'a plus qu'à ajuster). */
+  initial?: Record<string, number>
+  /** Billets et pièces vus lors du dernier comptage du chapitre : ceux hors de la plage usuelle sont proposés d'emblée. */
+  habituels?: Record<string, number> | null
   /** Champs propres à l'écran (libellé de la soirée, nom d'une caisse supplémentaire…). */
   champs?: ReactNode
   validation: string
@@ -33,12 +37,21 @@ interface Props {
  * touches − et +, le total toujours visible en bas avec le bouton de validation. Montée seulement quand on compte :
  * chaque ouverture repart d'un comptage vide.
  */
-export function DialogueComptage({ titre, intro, coupures, fondsOuverture, champs, validation, onValider, onFermer }: Props) {
-  const [nombres, setNombres] = useState<Record<number, number>>({})
+/** Plage affichée d'emblée : de 50 € à 10 centimes. Le reste s'ajoute au-dessus ou en dessous. */
+const USUELLES = (v: number) => v >= 10 && v <= 5000
+
+export function DialogueComptage({ initial, habituels, titre, intro, coupures, fondsOuverture, champs, validation, onValider, onFermer }: Props) {
+  const [nombres, setNombres] = useState<Record<number, number>>(() => Object.fromEntries(Object.entries(initial ?? {}).map(([v, n]) => [Number(v), n])))
+  const [etendues, setEtendues] = useState<Set<number>>(() => new Set(
+    [...Object.entries(initial ?? {}), ...Object.entries(habituels ?? {})].filter(([, n]) => n > 0).map(([v]) => Number(v)).filter((v) => !USUELLES(v))))
   const [commentaire, setCommentaire] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
   const [envoi, setEnvoi] = useState(false)
 
+  const affichees = coupures.filter((c) => USUELLES(c.valeur) || etendues.has(c.valeur))
+  const auDessus = coupures.filter((c) => c.valeur > 5000 && !etendues.has(c.valeur)).at(-1)  // la plus proche de la plage
+  const enDessous = coupures.find((c) => c.valeur < 10 && !etendues.has(c.valeur))
+  const ajouter = (c: Coupure) => setEtendues((s) => new Set(s).add(c.valeur))
   const total = coupures.reduce((t, c) => t + c.valeur * (nombres[c.valeur] ?? 0), 0)
   const regler = (valeur: number, n: number) => setNombres((x) => ({ ...x, [valeur]: Math.max(0, Math.min(10000, n)) }))
 
@@ -65,8 +78,9 @@ export function DialogueComptage({ titre, intro, coupures, fondsOuverture, champ
         <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5 }}>
           {intro && <Box sx={{ mb: 1.5 }}>{intro}</Box>}
           {champs && <Stack spacing={1.5} sx={{ mb: 2 }}>{champs}</Stack>}
+          {auDessus && <Button onClick={() => ajouter(auDessus)} sx={{ mb: 0.5 }}>+ Ajouter les {auDessus.libelle}</Button>}
           <Stack divider={<Box sx={{ borderTop: '1px solid', borderColor: 'divider' }} />}>
-            {coupures.map((c) => {
+            {affichees.map((c) => {
               const n = nombres[c.valeur] ?? 0
               return (
                 <Stack key={c.valeur} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.75 }}>
@@ -87,6 +101,7 @@ export function DialogueComptage({ titre, intro, coupures, fondsOuverture, champ
               )
             })}
           </Stack>
+          {enDessous && <Button onClick={() => ajouter(enDessous)} sx={{ mt: 0.5 }}>+ Ajouter les {enDessous.libelle}</Button>}
           <TextField label="Remarque (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} fullWidth multiline minRows={2}
             sx={{ mt: 2 }} disabled={envoi} slotProps={{ htmlInput: { maxLength: 500 } }} />
         </Box>

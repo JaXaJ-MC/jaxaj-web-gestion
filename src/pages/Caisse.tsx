@@ -139,6 +139,8 @@ export function Caisse() {
           </Typography>
         )}
         coupures={billets}
+        initial={action.type === 'fermer' ? action.caisse.ouverture?.detail : undefined}
+        habituels={(action.type === 'ouvrir' ? action.chapitre : liste.find((c) => c.id === action.caisse.chapitreId))?.dernierDetail}
         fondsOuverture={action.type === 'fermer' ? action.caisse.ouverture?.total ?? 0 : undefined}
         champs={action.type === 'ouvrir' && (
           <>
