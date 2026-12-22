@@ -58,9 +58,9 @@ export function Cadre() {
             <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 92px)', gap: 0.5 }}>
               {applications.map((a) => (
                 <ButtonBase key={a.cle} onClick={() => { setMenuApps(null); naviguer(a.chemin) }}
-                  sx={{ flexDirection: 'column', gap: 0.75, p: 1, borderRadius: 3, opacity: a.cle === courante ? 1 : 0.85, outline: a.cle === courante ? '2px solid' : 'none', outlineColor: 'primary.main', '&:hover': { bgcolor: 'action.hover' } }}>
+                  sx={{ flexDirection: 'column', gap: 0.75, p: 1, borderRadius: 3, bgcolor: a.cle === courante ? 'action.selected' : 'transparent', '&:hover': { bgcolor: 'action.hover' } }}>
                   <Box sx={{ width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', color: '#fff', bgcolor: a.couleur }}>{a.icone}</Box>
-                  <Typography variant="body2" sx={{ textAlign: 'center', lineHeight: 1.2 }}>{a.nom}</Typography>
+                  <Typography variant="body2" sx={{ textAlign: 'center', lineHeight: 1.2, fontWeight: a.cle === courante ? 700 : 400 }}>{a.nom}</Typography>
                 </ButtonBase>
               ))}
             </Box>
