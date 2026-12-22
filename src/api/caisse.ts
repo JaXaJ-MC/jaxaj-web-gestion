@@ -49,8 +49,8 @@ export interface LigneNote { id: string, type: 'consommation' | 'reglement', mon
 export interface DetailNote extends PersonneNote { lignes: LigneNote[], plafond: number }
 export interface ReponseConsommation { solde: number, seuil: number, alerte: boolean, depassePlafond: boolean }
 
-export const nomComplet = (p: Pick<PersonneNote, 'nom' | 'prenom' | 'surnom'>) =>
-  `${[p.prenom, p.nom].filter(Boolean).join(' ')}${p.surnom ? ` « ${p.surnom} »` : ''}`
+/** Le nom de route s'il y en a un, sinon « prénom nom ». */
+export const nomComplet = (p: Pick<PersonneNote, 'nom' | 'prenom' | 'surnom'>) => p.surnom?.trim() || [p.prenom, p.nom].filter(Boolean).join(' ')
 
 export const notes = (chapitre: string, q = '') =>
   api<{ seuilDefaut: number, plafond: number, personnes: PersonneNote[] }>('caisse', `/api/notes?chapitre=${chapitre}&q=${encodeURIComponent(q)}`)

@@ -11,6 +11,7 @@ import { euros, eurosSignes } from '../../api/caisse'
 import { aLeDroit } from '../../api/client'
 import { Pastille } from '../../composants/Pastille'
 import { useTitre } from '../../titre'
+import { Supplementaires } from './Supplementaires'
 import { caisseNormale, nomCourt, useChapitre } from './useChapitre'
 
 const quand = (iso: string) => new Date(iso).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
@@ -20,7 +21,7 @@ interface Cloture { recettes: number, consomme: number, reglements: number }
 /** Écran 1 : où en est la caisse du chapitre : dernière fermeture, notes en cours, et le bouton d'ouverture (ou de reprise de la soirée). */
 export function AccueilCaisse() {
   const { chapitre: id = '' } = useParams()
-  const { chapitre, erreur } = useChapitre(id)
+  const { chapitre, erreur, recharger, nombre } = useChapitre(id)
   const cloture = (useLocation().state as { cloture?: Cloture } | null)?.cloture
   useTitre('Caisse')
 
@@ -32,7 +33,10 @@ export function AccueilCaisse() {
   const f = chapitre.derniereFermeture
   return (
     <Stack spacing={2.5} sx={{ maxWidth: 560, mx: 'auto' }}>
-      {aLeDroit('caisse', 'admin') && <Button component={Link} to="/caisse" sx={{ alignSelf: 'flex-start' }}>← Tous les chapitres</Button>}
+      <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
+        {nombre > 1 ? <Button component={Link} to="/caisse" sx={{ ml: -1 }}>← Tous les chapitres</Button> : <span />}
+        {aLeDroit('caisse', 'admin') && <Button component={Link} to="/caisse/tableau-de-bord" variant="outlined" size="small">Tableau de bord</Button>}
+      </Stack>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Pastille couleurs={chapitre.couleurs} taille={26} />
         <Typography variant="h1">{nomCourt(chapitre.nom)}</Typography>
@@ -74,6 +78,8 @@ export function AccueilCaisse() {
           </Stack>
         )
         : <Button component={Link} to={`/caisse/${id}/ouverture`} variant="contained" size="large" sx={{ minHeight: 64, fontSize: '1.15rem' }}>Ouvrir la caisse</Button>}
+
+      <Supplementaires chapitre={chapitre} onChange={recharger} />
     </Stack>
   )
 }
