@@ -21,6 +21,7 @@ import { BlocCompte } from '../composants/BlocCompte'
 import { BlocCotisations } from '../composants/BlocCotisations'
 import { CalculCotisations } from '../composants/CalculCotisations'
 import { BlocAppartenances } from '../composants/BlocAppartenances'
+import { BlocCaisse } from '../composants/BlocCaisse'
 import { BlocTracabilite } from '../composants/BlocTracabilite'
 import { BlocFamille } from '../composants/BlocFamille'
 import { BlocRoles } from '../composants/BlocRoles'
@@ -186,6 +187,7 @@ export function Fiche() {
       </Section>
 
       {aLeDroit('comptes', 'admin') && <BlocCompte personne={personne} />}
+      <BlocCaisse personne={personne.id} />
       <BlocTracabilite personne={personne.id} />
     </Stack>
   )

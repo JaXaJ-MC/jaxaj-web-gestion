@@ -18,20 +18,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import {
-  type Caisse, type DetailNote, type PersonneNote, type StatutNote, annulerLigne, consommer, decider,
+  type Caisse, type DetailNote, type PersonneNote, annulerLigne, consommer, STATUTS_NOTE,
   demanderValidation, detailNote, enCentimes, euros, nomComplet, notes, regler,
 } from '../../api/caisse'
 import { ErreurApi, aLeDroit } from '../../api/client'
 import { useTitre } from '../../titre'
+import { ParametresCredit } from '../../composants/ParametresCredit'
 import { nomCourt, useChapitre } from './useChapitre'
 
-const STATUTS: Record<StatutNote, { libelle: string, couleur: 'success' | 'warning' | 'error' | 'default' }> = {
-  autorise: { libelle: 'Crédit ouvert', couleur: 'success' },
-  fiche_incomplete: { libelle: 'Fiche incomplète', couleur: 'warning' },
-  a_valider: { libelle: 'À valider', couleur: 'default' },
-  demande: { libelle: 'Validation demandée', couleur: 'warning' },
-  refuse: { libelle: 'Refusé', couleur: 'error' },
-}
 const message = (e: unknown) => (e instanceof ErreurApi ? e.message : 'Une erreur est survenue : réessayez.')
 const heure = (iso: string) => new Date(iso).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
@@ -43,12 +37,11 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
   const [erreur, setErreur] = useState<string | null>(null)
   const [alerte, setAlerte] = useState<string | null>(null)
   const [partie, setPartie] = useState<string | null>(null)
-  const [seuil, setSeuil] = useState('')
   const [occupe, setOccupe] = useState(false)
   const admin = aLeDroit('caisse', 'admin')
 
   const charger = useCallback(() => {
-    detailNote(chapitre, personne).then((d) => { setDetail(d); setSeuil(d.seuilRappel ? String(d.seuilRappel / 100) : '') }).catch((e) => setErreur(message(e)))
+    detailNote(chapitre, personne).then(setDetail).catch((e) => setErreur(message(e)))
   }, [chapitre, personne])
   useEffect(() => { charger() }, [charger])
 
@@ -121,24 +114,7 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
             </Stack>
           )}
 
-          {admin && (
-            <Stack spacing={1} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
-              <Typography sx={{ fontWeight: 600 }}>Administration</Typography>
-              <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
-                <Button size="small" variant="outlined" disabled={occupe} onClick={() => agir(async () => { await decider({ chapitre, personne, decision: 'autorise', seuilRappel: detail.seuilRappel }) })}>Autoriser le crédit</Button>
-                <Button size="small" variant="outlined" color="error" disabled={occupe} onClick={() => agir(async () => { await decider({ chapitre, personne, decision: 'refuse', seuilRappel: detail.seuilRappel }) })}>Refuser</Button>
-                <Button size="small" disabled={occupe} onClick={() => agir(async () => { await decider({ chapitre, personne, decision: 'defaut', seuilRappel: detail.seuilRappel }) })}>Règle par défaut</Button>
-              </Stack>
-              <Stack direction="row" spacing={1}>
-                <TextField size="small" label="Seuil de rappel (€)" placeholder="45" value={seuil} onChange={(e) => setSeuil(e.target.value)} slotProps={{ htmlInput: { inputMode: 'decimal' } }} sx={{ flex: 1 }} />
-                <Button disabled={occupe} onClick={() => agir(async () => {
-                  const c = seuil.trim() === '' ? null : enCentimes(seuil)
-                  if (seuil.trim() !== '' && c === null) throw new Error('Montant invalide.')
-                  await decider({ chapitre, personne, decision: detail.statut === 'refuse' ? 'refuse' : detail.parDefaut ? 'defaut' : 'autorise', seuilRappel: c })
-                })}>Enregistrer</Button>
-              </Stack>
-            </Stack>
-          )}
+          {admin && <ParametresCredit key={`${detail.statut}-${detail.seuilRappel}`} chapitre={chapitre} personne={personne} detail={detail} onChange={() => { charger(); onChange() }} />}
 
           <Typography variant="h2" sx={{ fontSize: '1.05rem' }}>Historique</Typography>
           {detail.lignes.length === 0 && <Typography color="text.secondary">Aucune ligne.</Typography>}
@@ -283,7 +259,7 @@ export function Soiree() {
                 sx={{ alignItems: 'center', cursor: 'pointer', minHeight: 40 }}>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography noWrap sx={{ fontWeight: 600 }}>{nomComplet(p)}</Typography>
-                  {p.statut !== 'autorise' && <Chip size="small" label={STATUTS[p.statut].libelle} color={STATUTS[p.statut].couleur} variant="outlined" />}
+                  {p.statut !== 'autorise' && <Chip size="small" label={STATUTS_NOTE[p.statut].libelle} color={STATUTS_NOTE[p.statut].couleur} variant="outlined" />}
                 </Box>
                 <Typography sx={{ fontWeight: 700, fontSize: '1.15rem', fontVariantNumeric: 'tabular-nums' }} color={p.solde > 0 ? 'text.primary' : 'text.disabled'}>{euros(p.solde)}</Typography>
               </Stack>

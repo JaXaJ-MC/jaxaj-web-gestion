@@ -239,11 +239,12 @@ export interface LienMembreDe { id: string, collectif: string, nom: string, type
 export interface MembreDuCollectif { id: string, personne: string, nom: string, role: string | null, debut: string | null, fin: string | null }
 export interface Appartenances { membreDe: LienMembreDe[], membres: MembreDuCollectif[] }
 
-/** Qui a créé et modifié, et quand (administration). `null` : ligne antérieure à la traçabilité, ou sans utilisateur. */
+/** Une personne citée dans une activité (lien vers sa fiche). */
 export interface Auteur { id: string, nom: string }
-export interface Trace { creeLe: string, creePar: Auteur | null, modifieLe: string, modifiePar: Auteur | null }
-export interface Tracabilite {
-  fiche: Trace
-  adhesions: (Trace & { id: string, association: string, categorie: string })[]
-  paiements: (Trace & { id: string, montant: string, datePaiement: string })[]
-}
+export type AppActivite = 'membres' | 'caisse'
+/**
+ * Un événement de la traçabilité d'une personne, renvoyé par chaque application. `sens` « par » : elle l'a fait (`autre` : la personne
+ * concernée) ; « sur » : cela la concerne (`autre` : qui l'a fait, null si inconnu : reprise de données, ligne de commande).
+ */
+export interface Evenement { app: AppActivite, le: string, sens: 'par' | 'sur', libelle: string, autre: Auteur | null }
+export interface Activite { evenements: Evenement[], reste: boolean }

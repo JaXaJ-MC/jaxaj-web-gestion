@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { Activite } from './types'
 
 export interface Coupure { valeur: number, libelle: string }
 export interface Comptage { total: number, detail: Record<string, number>, par: string, le: string, commentaire: string | null }
@@ -41,6 +42,13 @@ export const eurosSignes = (centimes: number) => (centimes > 0 ? '+' : centimes 
 // ------------------------------------------------------------------ notes à crédit
 
 export type StatutNote = 'autorise' | 'fiche_incomplete' | 'a_valider' | 'demande' | 'refuse'
+export const STATUTS_NOTE: Record<StatutNote, { libelle: string, couleur: 'success' | 'warning' | 'error' | 'default' }> = {
+  autorise: { libelle: 'Crédit ouvert', couleur: 'success' },
+  fiche_incomplete: { libelle: 'Fiche incomplète', couleur: 'warning' },
+  a_valider: { libelle: 'À valider', couleur: 'default' },
+  demande: { libelle: 'Validation demandée', couleur: 'warning' },
+  refuse: { libelle: 'Refusé', couleur: 'error' },
+}
 export interface PersonneNote {
   id: string, nom: string, prenom: string | null, surnom: string | null, complete: boolean, manquants: string[]
   categorie: string | null, seuilRappel: number | null, seuil: number, solde: number, statut: StatutNote, parDefaut: boolean
@@ -79,3 +87,6 @@ export interface NotesTableau {
   parMois: { mois: string, chapitre: string, solde: number }[]
   mauvaisPayeurs: { chapitre: string, chapitreNom: string, personne: string, nom: string, prenom: string | null, surnom: string | null, solde: number, depuis: string | null, jours: number | null }[]
 }
+
+export const activiteCaisse = (personne: string, limite: number | null) =>
+  api<Activite>('caisse', `/api/personnes/${personne}/activite${limite === null ? '' : `?limite=${limite}`}`)
