@@ -98,9 +98,9 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
 
           {ouvert && caisse && (
             <Stack direction="row" spacing={1.5}>
-              {[100, 250].map((c) => (
+              {[250, 500].map((c) => (
                 <Button key={c} variant="contained" size="large" disabled={occupe} onClick={() => ajouter(c)} sx={{ flex: 1, minHeight: 84, fontSize: '1.6rem', fontWeight: 700 }}>
-                  + {c === 100 ? '1' : '2,50'} €
+                  + {c === 250 ? '2,50' : '5'} €
                 </Button>
               ))}
             </Stack>
@@ -198,7 +198,7 @@ function Paiement({ personne, onPayer, onFermer }: { personne: PersonneNote, onP
 
 /**
  * Écran 3, celui de la soirée : les notes du chapitre, avec en rouge ceux qui ont dépassé leur seuil et en jaune ceux qui s'en approchent,
- * et sur chaque ligne les boutons +1 €, +2,50 € et Payer. Le bouton « Clôturer » mène au comptage de fin.
+ * et sur chaque ligne les boutons +2,50 €, +5 € et Payer. Le bouton « Clôturer » mène au comptage de fin.
  * Sans caisse ouverte, l'écran ne fait que montrer les notes.
  */
 export function Soiree() {
@@ -289,8 +289,8 @@ export function Soiree() {
               </Stack>
               {actions && (
                 <Stack direction="row" spacing={0.75} sx={{ mt: 0.75 }}>
-                  <Button variant="contained" disabled={occupe} onClick={() => ajouter(p, 100)} sx={{ flex: 1, minHeight: 46, fontWeight: 700 }}>+1 €</Button>
                   <Button variant="contained" disabled={occupe} onClick={() => ajouter(p, 250)} sx={{ flex: 1, minHeight: 46, fontWeight: 700 }}>+2,50 €</Button>
+                  <Button variant="contained" disabled={occupe} onClick={() => ajouter(p, 500)} sx={{ flex: 1, minHeight: 46, fontWeight: 700 }}>+5 €</Button>
                   <Button variant="outlined" color="secondary" disabled={occupe || p.solde <= 0} onClick={() => setPaiement(p)} sx={{ flex: 1, minHeight: 46, fontWeight: 700 }}>Payer</Button>
                 </Stack>
               )}

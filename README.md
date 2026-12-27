@@ -80,7 +80,7 @@ Pour les comptes qui ont `caisse:tenir` ou `caisse:admin`, éventuellement limit
 - **Entrée** (`/caisse`) : une personne qui ne tient qu'un chapitre va directement à l'écran 1 de ce chapitre. Qui en tient plusieurs (l'administration) voit une carte par chapitre (caisse ouverte ou fermée, notes en cours) et les dernières soirées.
 - **Écran 1, accueil du chapitre** (`/caisse/:chapitre`) : la dernière fermeture (ce qu'il doit y avoir en caisse), les notes en cours, et un seul gros bouton : « Ouvrir la caisse », ou « Reprendre la soirée » si une caisse est ouverte. Après une fermeture, le résultat de la soirée. Pour l'administration : le lien « Tableau de bord » et la section « Caisses supplémentaires » (bar, entrée, merch : ouvrir, fermer).
 - **Écran 2, ouverture** (`…/ouverture`) : comptage du fonds de caisse, billet par billet et pièce par pièce (de 50 € à 10 centimes ; les autres coupures s'ajoutent d'un bouton, et sont proposées d'emblée si le dernier comptage en avait). Il part de la dernière fermeture et affiche l'écart en direct.
-- **Écran 3, la soirée** (`…/soiree`) : les notes à crédit du chapitre. Chaque personne a une ligne avec **+1 €**, **+2,50 €** et **Payer** (la totalité ou une partie) ; rouge au-dessus de son seuil de rappel (45 € par défaut), jaune à partir de 80 % de ce seuil. Une alerte s'affiche à chaque ajout qui dépasse le seuil, sans rien bloquer. Toucher le nom ouvre la fiche de la note (historique, annulation d'une ligne, décisions de l'administration : autoriser, refuser, seuil de rappel). Le bouton « Clôturer » mène au comptage de fin. Sans caisse ouverte, l'écran n'est qu'une consultation.
+- **Écran 3, la soirée** (`…/soiree`) : les notes à crédit du chapitre. Chaque personne a une ligne avec **+2,50 €**, **+5 €** et **Payer** (la totalité ou une partie) ; rouge au-dessus de son seuil de rappel (45 € par défaut), jaune à partir de 80 % de ce seuil. Une alerte s'affiche à chaque ajout qui dépasse le seuil, sans rien bloquer. Toucher le nom ouvre la fiche de la note (historique, annulation d'une ligne, décisions de l'administration : autoriser, refuser, seuil de rappel). Le bouton « Clôturer » mène au comptage de fin. Sans caisse ouverte, l'écran n'est qu'une consultation.
 - **Écran 4, clôture** (`…/cloture`) : comptage de fin, qui part du fonds d'ouverture (on n'ajuste qu'avec + et −), avec le poids des notes de la soirée ; une confirmation est demandée si la soirée n'a rien rapporté. Retour à l'écran 1.
 - **Tableau de bord** (`/caisse/tableau-de-bord`, administration) : recettes, moyenne et meilleure soirée au total et par chapitre, recettes mois par mois, et pour les notes la dette du jour, le consommé et le réglé sur la période, l'évolution fin de mois, et les plus grosses notes avec leur ancienneté.
 
@@ -97,7 +97,7 @@ flowchart TD
     ouverte -- oui --> br["Bouton : Reprendre la soirée"]
     bo --> e2["Écran 2 : comptage du fonds de caisse"]
     e2 -. "caisse déjà ouverte" .-> e3
-    e2 -- "Ouvrir" --> e3["Écran 3 : notes, +1 €, +2,50 €, Payer"]
+    e2 -- "Ouvrir" --> e3["Écran 3 : notes, +2,50 €, +5 €, Payer"]
     br --> e3
     e1 -- "Voir les notes" --> e3
     e3 -- "Clôturer, après confirmation" --> e4["Écran 4 : comptage de fin"]
