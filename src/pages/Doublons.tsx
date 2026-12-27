@@ -15,6 +15,7 @@ import Typography from '@mui/material/Typography'
 import { useCallback, useEffect, useState } from 'react'
 import { Link as LienRouteur } from 'react-router'
 import { aLeDroit, api, ErreurApi } from '../api/client'
+import { signalerDoublons } from '../doublons'
 import { dateFr, libelleDisparu, telephoneFr, TYPES_FICHE, type Compte, type TypeFiche } from '../api/types'
 import { useTitre } from '../titre'
 
@@ -74,6 +75,7 @@ export function Doublons() {
     } finally {
       setEnvoi(false)
       charger()
+      signalerDoublons()
     }
   }
 
@@ -83,6 +85,7 @@ export function Doublons() {
       await api('membres', '/api/doublons/ecarter', { methode: 'POST', corps: { ids: g.fiches.map((f) => f.id) } })
       setMessage('Groupe écarté : ces fiches ne seront plus proposées ensemble.')
       charger()
+      signalerDoublons()
     } catch (e) {
       setErreur((e as ErreurApi).message)
     }

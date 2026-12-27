@@ -2,6 +2,7 @@ import AccountCircle from '@mui/icons-material/AccountCircle'
 import Apps from '@mui/icons-material/Apps'
 import PersonAdd from '@mui/icons-material/PersonAdd'
 import AppBar from '@mui/material/AppBar'
+import Badge from '@mui/material/Badge'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Button from '@mui/material/Button'
@@ -13,11 +14,12 @@ import ListItemText from '@mui/material/ListItemText'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Toolbar from '@mui/material/Toolbar'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { deconnexion } from '../api/client'
+import { api, deconnexion } from '../api/client'
 import { useSession } from '../api/session'
 import { applicationDe, applicationsDe, racineDe } from '../applications'
+import { DOUBLONS_CHANGES } from '../doublons'
 import { CHARTE } from '../theme'
 import { Logo } from './Embleme'
 
@@ -34,6 +36,15 @@ export function Cadre() {
   const [menuApps, setMenuApps] = useState<HTMLElement | null>(null)
   const applications = applicationsDe(utilisateur?.droits ?? [])
   const admin = !agenda && (utilisateur?.droits.includes('membres:admin') ?? false)
+  // La pastille des doublons : on recompte à chaque changement de page, et quand l'écran des doublons dit avoir fusionné ou écarté.
+  const [doublons, setDoublons] = useState(0)
+  useEffect(() => {
+    if (!admin) return
+    const compter = () => { api<{ nombre: number }>('membres', '/api/doublons/nombre').then((r) => setDoublons(r.nombre)).catch(() => {}) }
+    compter()
+    window.addEventListener(DOUBLONS_CHANGES, compter)
+    return () => window.removeEventListener(DOUBLONS_CHANGES, compter)
+  }, [admin, chemin])
   // Créer une fiche : inscription (ou gestion), ou accueil.
   const creer = !agenda && (utilisateur?.droits ?? []).some((d) => /^membres:(admin|gestion|inscription|accueil)(:|$)/.test(d))
   return (
@@ -48,7 +59,9 @@ export function Cadre() {
           </IconButton>}
           {admin && <Button component={NavLink} to="/membres/tarifs" sx={{ ...lien, display: { xs: 'none', sm: 'inline-flex' } }}>Tarifs</Button>}
           {admin && <Button component={NavLink} to="/membres/groupes" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>Groupes</Button>}
-          {admin && <Button component={NavLink} to="/membres/doublons" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>Doublons</Button>}
+          {admin && <Button component={NavLink} to="/membres/doublons" sx={{ ...lien, display: { xs: 'none', md: 'inline-flex' } }}>
+            <Badge badgeContent={doublons} color="secondary" max={99} sx={{ '& .MuiBadge-badge': { right: -14, top: 2 } }}>Doublons</Badge>
+          </Button>}
           <Box sx={{ flex: 1 }} />
           <IconButton color="inherit" aria-label="Applications" aria-haspopup="true" onClick={(e) => setMenuApps(e.currentTarget)}>
             <Apps />
