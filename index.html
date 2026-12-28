@@ -7,6 +7,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Une application installable par ensemble : la page d'entrée décide de son nom, de son icône et de son point de départ.
+      (function () {
+        var m = /^\/(caisse|membres)(\/|$)/.exec(location.pathname)
+        if (m) document.querySelector('link[rel=manifest]').setAttribute('href', '/manifest-' + m[1] + '.webmanifest')
+      })()
+    </script>
     <meta name="theme-color" content="#000000" />
     <title>JaXaJ MC · Gestion</title>
   </head>

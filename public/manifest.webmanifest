@@ -1,7 +1,8 @@
 {
-  "name": "JaXaJ MC · Gestion",
-  "short_name": "JaXaJ",
-  "description": "Outil de gestion du club JaXaJ MC : membres, événements, caisse.",
+  "id": "/",
+  "name": "Gestion JaXaJ",
+  "short_name": "Gestion JaXaJ",
+  "description": "Outil de gestion du club JaXaJ MC.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
