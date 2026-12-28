@@ -94,7 +94,7 @@ export function Cadre() {
         {/* liseré aux couleurs du Joker */}
         <Box sx={{ height: 3, background: `linear-gradient(90deg, ${CHARTE.jokerVert} 50%, ${CHARTE.jokerViolet} 50%)` }} />
       </AppBar>
-      <Container maxWidth="md" sx={{ py: 3, pb: 6 }}>
+      <Container maxWidth={chemin.startsWith('/caisse') ? 'lg' : 'md'} sx={{ py: { xs: 3, md: 2 }, pb: 6 }}>
         <Outlet />
       </Container>
     </>

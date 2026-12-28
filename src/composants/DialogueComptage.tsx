@@ -77,14 +77,15 @@ export function DialogueComptage({ attendu, notes, initial, habituels, titre, in
   }
 
   return (
-    <Dialog open onClose={envoi ? undefined : onFermer} fullScreen slotProps={{ paper: { sx: { maxWidth: 560, mx: 'auto', width: '100%', height: '100%' } } }}>
+    <Dialog open onClose={envoi ? undefined : onFermer} fullScreen slotProps={{ paper: { sx: { maxWidth: { xs: 560, md: 1000 }, mx: 'auto', width: '100%', height: '100%' } } }}>
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         <Stack direction="row" sx={{ alignItems: 'center', px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
           <Typography variant="h2" sx={{ flex: 1, fontSize: '1.2rem' }}>{titre}</Typography>
           <IconButton aria-label="Annuler" onClick={onFermer} disabled={envoi}><Close /></IconButton>
         </Stack>
 
-        <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5 }}>
+        <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5, display: { md: 'grid' }, gap: 3, gridTemplateColumns: { md: 'minmax(200px, 1fr) minmax(0, 2.3fr)' }, alignContent: { md: 'start' }, alignItems: { md: 'start' } }}>
+          <Box>
           {intro && <Box sx={{ mb: 1.5 }}>{intro}</Box>}
           {notes && (
             <Stack spacing={0.25} sx={{ mb: 2, p: 1.5, borderRadius: 2, bgcolor: 'action.hover' }}>
@@ -95,32 +96,37 @@ export function DialogueComptage({ attendu, notes, initial, habituels, titre, in
             </Stack>
           )}
           {champs && <Stack spacing={1.5} sx={{ mb: 2 }}>{champs}</Stack>}
+          <TextField label="Remarque (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} fullWidth multiline minRows={2}
+            sx={{ mb: 2, display: { xs: 'none', md: 'flex' } }} disabled={envoi} slotProps={{ htmlInput: { maxLength: 500 } }} />
+          </Box>
+          <Box>
           {auDessus && <Button onClick={() => ajouter(auDessus)} sx={{ mb: 0.5 }}>+ Ajouter les {auDessus.libelle}</Button>}
-          <Stack divider={<Box sx={{ borderTop: '1px solid', borderColor: 'divider' }} />}>
+          <Box sx={{ display: { xs: 'flex', md: 'grid' }, flexDirection: 'column', columnGap: 3, gridTemplateColumns: { md: 'repeat(2, minmax(0, 1fr))' }, gridAutoFlow: { md: 'column' }, gridTemplateRows: { md: `repeat(${Math.ceil(affichees.length / 2)}, auto)` } }}>
             {affichees.map((c) => {
               const n = nombres[c.valeur] ?? 0
               return (
-                <Stack key={c.valeur} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.75 }}>
-                  <Typography sx={{ width: 64, fontWeight: 600 }}>{c.libelle}</Typography>
+                <Stack key={c.valeur} direction="row" spacing={{ xs: 1, md: 0.5 }} sx={{ alignItems: 'center', py: 0.75, borderTop: '1px solid', borderColor: 'divider', '&:first-of-type': { borderTop: { xs: 0, md: '1px solid' } } }}>
+                  <Typography sx={{ width: { xs: 64, md: 48 }, fontWeight: 600 }}>{c.libelle}</Typography>
                   <IconButton aria-label={`Un ${c.libelle} de moins`} onClick={() => regler(c.valeur, n - 1)} disabled={n === 0 || envoi}
-                    sx={{ width: 48, height: 48, bgcolor: 'action.hover' }}><Remove /></IconButton>
+                    sx={{ width: { xs: 48, md: 44 }, height: { xs: 48, md: 44 }, bgcolor: 'action.hover' }}><Remove /></IconButton>
                   <TextField value={n === 0 ? '' : n} placeholder="0" size="small" disabled={envoi}
                     onChange={(e) => regler(c.valeur, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0)}
                     onFocus={(e) => e.target.select()}
                     slotProps={{ htmlInput: { inputMode: 'numeric', pattern: '[0-9]*', 'aria-label': `Nombre de ${c.libelle}`, style: { textAlign: 'center', fontSize: '1.15rem', fontWeight: 600 } } }}
-                    sx={{ width: 84 }} />
+                    sx={{ width: { xs: 84, md: 64 } }} />
                   <IconButton aria-label={`Un ${c.libelle} de plus`} onClick={() => regler(c.valeur, n + 1)} disabled={envoi}
-                    sx={{ width: 48, height: 48, bgcolor: 'action.hover' }}><Add /></IconButton>
+                    sx={{ width: { xs: 48, md: 44 }, height: { xs: 48, md: 44 }, bgcolor: 'action.hover' }}><Add /></IconButton>
                   <Typography sx={{ flex: 1, textAlign: 'right', color: n ? 'text.primary' : 'text.disabled', fontVariantNumeric: 'tabular-nums' }}>
                     {euros(c.valeur * n)}
                   </Typography>
                 </Stack>
               )
             })}
-          </Stack>
+          </Box>
           {enDessous && <Button onClick={() => ajouter(enDessous)} sx={{ mt: 0.5 }}>+ Ajouter les {enDessous.libelle}</Button>}
           <TextField label="Remarque (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} fullWidth multiline minRows={2}
-            sx={{ mt: 2 }} disabled={envoi} slotProps={{ htmlInput: { maxLength: 500 } }} />
+            sx={{ mt: 2, display: { md: 'none' } }} disabled={envoi} slotProps={{ htmlInput: { maxLength: 500 } }} />
+          </Box>
         </Box>
 
         <Box sx={{ borderTop: '1px solid', borderColor: 'divider', px: 2, py: 1.5, pb: 'max(12px, env(safe-area-inset-bottom))', bgcolor: 'background.paper' }}>

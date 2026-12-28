@@ -62,12 +62,13 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
   if (!detail) return <Dialog open fullWidth maxWidth="sm" onClose={onFermer}><DialogContent sx={{ display: 'grid', placeItems: 'center', minHeight: 200 }}>{erreur ? <Alert severity="error">{erreur}</Alert> : <CircularProgress />}</DialogContent></Dialog>
   const ouvert = detail.statut === 'autorise'
   return (
-    <Dialog open fullScreen onClose={onFermer} slotProps={{ paper: { sx: { maxWidth: 560, mx: 'auto', width: '100%' } } }}>
+    <Dialog open fullScreen onClose={onFermer} slotProps={{ paper: { sx: { maxWidth: { xs: 560, md: 1000 }, mx: 'auto', width: '100%' } } }}>
       <Stack direction="row" sx={{ alignItems: 'center', px: 2, py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Typography variant="h2" sx={{ flex: 1, fontSize: '1.2rem' }}>{nomComplet(detail)}</Typography>
         <IconButton aria-label="Fermer" onClick={onFermer}><Close /></IconButton>
       </Stack>
       <Box sx={{ flex: 1, overflowY: 'auto', p: 2 }}>
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <Stack spacing={2}>
           <Box sx={{ textAlign: 'center', py: 1 }}>
             <Typography variant="body2" color="text.secondary">Note en cours</Typography>
@@ -114,6 +115,8 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
             </Stack>
           )}
 
+        </Stack>
+        <Stack spacing={2}>
           {admin && <ParametresCredit key={`${detail.statut}-${detail.seuilRappel}`} chapitre={chapitre} personne={personne} detail={detail} onChange={() => { charger(); onChange() }} />}
 
           <Typography variant="h2" sx={{ fontSize: '1.05rem' }}>Historique</Typography>
@@ -131,6 +134,7 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
             </Stack>
           ))}
         </Stack>
+        </Box>
       </Box>
 
       <Dialog open={alerte !== null} onClose={() => setAlerte(null)}>
@@ -215,7 +219,7 @@ export function Soiree() {
   const consomme = info?.ouvertes.reduce((t, o) => t + o.consommeCredit, 0) ?? 0
 
   return (
-    <Stack spacing={1.5} sx={{ maxWidth: 560, mx: 'auto' }}>
+    <Stack spacing={1.5} sx={{ maxWidth: { xs: 560, md: 'none' }, mx: 'auto' }}>
       {erreurChapitre && <Alert severity="error">{erreurChapitre}</Alert>}
       <Box sx={{ position: 'sticky', top: { xs: 59, sm: 67 }, zIndex: 5, bgcolor: 'background.default', pt: 0.5, pb: 1, mx: -0.5, px: 0.5 }}>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
@@ -227,6 +231,8 @@ export function Soiree() {
                 : 'Aucune caisse ouverte : consultation seulement'}
             </Typography>
           </Box>
+          <TextField label="Chercher une personne" placeholder="Nom, prénom, surnom" value={q} onChange={(e) => setQ(e.target.value)} type="search" size="small"
+            sx={{ display: { xs: 'none', md: 'block' }, flex: '0 1 380px' }} />
           {caisse
             ? <Button variant="outlined" color="warning" onClick={() => setCloture(true)} sx={{ minHeight: 44, flex: 'none' }}>Clôturer</Button>
             : <Button component={Link} to={`/caisse/${id}`} sx={{ flex: 'none' }}>Accueil</Button>}
@@ -242,11 +248,11 @@ export function Soiree() {
       {info && info.notesEnCours.total > 0 && (
         <Typography variant="body2" color="text.secondary">Dû à ce chapitre : <b>{euros(info.notesEnCours.total)}</b> par {info.notesEnCours.personnes} personne{info.notesEnCours.personnes > 1 ? 's' : ''}.</Typography>
       )}
-      <TextField label="Chercher une personne" placeholder="Nom, prénom, surnom" value={q} onChange={(e) => setQ(e.target.value)} fullWidth type="search" />
+      <TextField label="Chercher une personne" placeholder="Nom, prénom, surnom" value={q} onChange={(e) => setQ(e.target.value)} fullWidth type="search" sx={{ display: { md: 'none' } }} />
       {!personnes && <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 120 }}><CircularProgress /></Box>}
       {personnes && personnes.length === 0 && <Typography color="text.secondary">{q ? 'Aucune fiche ne correspond.' : 'Personne pour le moment : cherchez un nom.'}</Typography>}
 
-      <Stack spacing={0.75}>
+      <Box sx={{ display: 'grid', gap: 0.75, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' }, alignItems: 'start' }}>
         {personnes?.map((p) => {
           const n = niveau(p)
           const actions = caisse && p.statut === 'autorise'
@@ -273,7 +279,7 @@ export function Soiree() {
             </Box>
           )
         })}
-      </Stack>
+      </Box>
 
       {choix && <FicheNote chapitre={id} personne={choix} caisse={caisse} onFermer={() => setChoix(null)} onChange={apres} />}
       {paiement && caisse && (

@@ -35,13 +35,14 @@ export function Caisse() {
   if (!liste) return <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}><CircularProgress /></Box>
 
   return (
-    <Stack spacing={2.5} sx={{ maxWidth: 560, mx: 'auto' }}>
+    <Stack spacing={2.5} sx={{ maxWidth: { xs: 560, md: 'none' }, mx: 'auto' }}>
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
         <Typography variant="h1">Caisse</Typography>
         {aLeDroit('caisse', 'admin') && <Button component={Link} to="/caisse/tableau-de-bord" variant="outlined">Tableau de bord</Button>}
       </Stack>
       {liste.length === 0 && <Alert severity="info">Votre compte ne tient la caisse d'aucun chapitre.</Alert>}
 
+      <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
       {liste.map((c) => {
         const normale = c.ouvertes.find((o) => !o.speciale)
         return (
@@ -63,6 +64,7 @@ export function Caisse() {
           </Card>
         )
       })}
+      </Box>
 
       {recentes.length > 0 && (
         <Stack spacing={1}>

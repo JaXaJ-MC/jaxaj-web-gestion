@@ -32,7 +32,7 @@ export function AccueilCaisse() {
   const ouverte = caisseNormale(chapitre)
   const f = chapitre.derniereFermeture
   return (
-    <Stack spacing={2.5} sx={{ maxWidth: 560, mx: 'auto' }}>
+    <Stack spacing={2.5} sx={{ maxWidth: { xs: 560, md: 'none' }, mx: 'auto' }}>
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
         {nombre > 1 ? <Button component={Link} to="/caisse" sx={{ ml: -1 }}>← Tous les chapitres</Button> : <span />}
         {aLeDroit('caisse', 'admin') && <Button component={Link} to="/caisse/tableau-de-bord" variant="outlined" size="small">Tableau de bord</Button>}
@@ -49,6 +49,8 @@ export function AccueilCaisse() {
         </Alert>
       )}
 
+      <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, alignItems: 'start' }}>
+      <Stack spacing={2.5}>
       <Card>
         <CardContent sx={{ '&:last-child': { pb: 2 } }}>
           <Typography variant="body2" color="text.secondary">Dernière fermeture de caisse</Typography>
@@ -69,6 +71,8 @@ export function AccueilCaisse() {
           <Button component={Link} to={`/caisse/${id}/soiree`} sx={{ mt: 1, ml: -1 }}>Voir les notes</Button>
         </CardContent>
       </Card>
+      </Stack>
+      <Stack spacing={2.5}>
 
       {ouverte
         ? (
@@ -80,6 +84,8 @@ export function AccueilCaisse() {
         : <Button component={Link} to={`/caisse/${id}/ouverture`} variant="contained" size="large" sx={{ minHeight: 64, fontSize: '1.15rem' }}>Ouvrir la caisse</Button>}
 
       <Supplementaires chapitre={chapitre} onChange={recharger} />
+      </Stack>
+      </Box>
     </Stack>
   )
 }
