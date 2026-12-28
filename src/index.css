@@ -1,1 +1,4 @@
 /* Le thème MUI (src/theme.ts) porte le style ; les couleurs des organisateurs viennent de leur fiche. */
+
+/* Sur tablette, un glissement vers le bas en haut de page ne doit pas recharger l'écran de la caisse en pleine soirée. */
+html, body { overscroll-behavior-y: none; }
