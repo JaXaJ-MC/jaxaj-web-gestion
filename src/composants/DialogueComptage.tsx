@@ -59,6 +59,8 @@ export function DialogueComptage({ attendu, notes, initial, habituels, titre, in
   const affichees = coupures.filter((c) => USUELLES(c.valeur) || etendues.has(c.valeur))
   const auDessus = coupures.filter((c) => c.valeur > 5000 && !etendues.has(c.valeur)).at(-1)  // la plus proche de la plage
   const enDessous = coupures.find((c) => c.valeur < 10 && !etendues.has(c.valeur))
+  /** En paysage, les coupures sont sur deux colonnes : le bouton « ajouter » du bas est la dernière case, à la suite des plus petites pièces. */
+  const lignes = Math.ceil((affichees.length + (enDessous ? 1 : 0)) / 2)
   const ajouter = (c: Coupure) => setEtendues((s) => new Set(s).add(c.valeur))
   const total = coupures.reduce((t, c) => t + c.valeur * (nombres[c.valeur] ?? 0), 0)
   const regler = (valeur: number, n: number) => setNombres((x) => ({ ...x, [valeur]: Math.max(0, Math.min(10000, n)) }))
@@ -101,11 +103,11 @@ export function DialogueComptage({ attendu, notes, initial, habituels, titre, in
           </Box>
           <Box>
           {auDessus && <Button onClick={() => ajouter(auDessus)} sx={{ mb: 0.5 }}>+ Ajouter les {auDessus.libelle}</Button>}
-          <Box sx={{ display: { xs: 'flex', md: 'grid' }, flexDirection: 'column', columnGap: 3, gridTemplateColumns: { md: 'repeat(2, minmax(0, 1fr))' }, gridAutoFlow: { md: 'column' }, gridTemplateRows: { md: `repeat(${Math.ceil(affichees.length / 2)}, auto)` } }}>
-            {affichees.map((c) => {
+          <Box sx={{ display: { xs: 'flex', md: 'grid' }, flexDirection: 'column', columnGap: 3, gridTemplateColumns: { md: 'repeat(2, minmax(0, 1fr))' }, gridAutoFlow: { md: 'column' }, gridTemplateRows: { md: `repeat(${lignes}, auto)` } }}>
+            {affichees.map((c, i) => {
               const n = nombres[c.valeur] ?? 0
               return (
-                <Stack key={c.valeur} direction="row" spacing={{ xs: 1, md: 0.5 }} sx={{ alignItems: 'center', py: 0.75, borderTop: '1px solid', borderColor: 'divider', '&:first-of-type': { borderTop: { xs: 0, md: '1px solid' } } }}>
+                <Stack key={c.valeur} direction="row" spacing={{ xs: 1, md: 0.5 }} sx={{ alignItems: 'center', py: 0.75, borderTop: { xs: i === 0 ? 0 : '1px solid', md: i % lignes === 0 ? 0 : '1px solid' }, borderColor: 'divider' }}>
                   <Typography sx={{ width: { xs: 64, md: 48 }, fontWeight: 600 }}>{c.libelle}</Typography>
                   <IconButton aria-label={`Un ${c.libelle} de moins`} onClick={() => regler(c.valeur, n - 1)} disabled={n === 0 || envoi}
                     sx={{ width: { xs: 48, md: 44 }, height: { xs: 48, md: 44 }, bgcolor: 'action.hover' }}><Remove /></IconButton>
@@ -122,8 +124,8 @@ export function DialogueComptage({ attendu, notes, initial, habituels, titre, in
                 </Stack>
               )
             })}
+            {enDessous && <Box sx={{ pt: 0.5 }}><Button onClick={() => ajouter(enDessous)}>+ Ajouter les {enDessous.libelle}</Button></Box>}
           </Box>
-          {enDessous && <Button onClick={() => ajouter(enDessous)} sx={{ mt: 0.5 }}>+ Ajouter les {enDessous.libelle}</Button>}
           <TextField label="Remarque (facultatif)" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} fullWidth multiline minRows={2}
             sx={{ mt: 2, display: { md: 'none' } }} disabled={envoi} slotProps={{ htmlInput: { maxLength: 500 } }} />
           </Box>
