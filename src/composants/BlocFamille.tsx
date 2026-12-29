@@ -54,7 +54,7 @@ export function BlocFamille({ personne }: { personne: string }) {
 
   async function ajouter(e: FormEvent) {
     e.preventDefault()
-    if (!choisie) return
+    if (!choisie) { setErreur('Choisissez la personne dans la liste qui s\'affiche sous le champ.'); return }
     setErreur(null)
     try {
       await api('membres', '/api/liens-famille', { methode: 'POST', corps: sens === 'famille'
@@ -105,7 +105,7 @@ export function BlocFamille({ personne }: { personne: string }) {
                 <MenuItem value="familleDe">est de la famille de…</MenuItem>
               </TextField>
               <Autocomplete
-                options={options} value={choisie} onChange={(_, p) => setChoisie(p)}
+                options={options} value={choisie} autoHighlight onChange={(_, p) => setChoisie(p)}
                 inputValue={cherche} onInputChange={(_, v, raison) => { if (raison === 'input') setCherche(v) }}
                 getOptionLabel={(p) => nomComplet(p)} filterOptions={(o) => o}
                 noOptionsText={cherche.trim().length < 2 ? 'Tapez au moins deux lettres' : 'Personne introuvable'}
@@ -118,7 +118,7 @@ export function BlocFamille({ personne }: { personne: string }) {
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setOuvert(false)}>Annuler</Button>
-            <Button type="submit" variant="contained" disabled={!choisie}>Ajouter</Button>
+            <Button type="submit" variant="contained">Ajouter</Button>
           </DialogActions>
         </form>
       </Dialog>
