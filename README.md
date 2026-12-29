@@ -68,7 +68,7 @@ Réservée aux comptes qui ont un droit `membres:…`. Les règles métier (coti
 - **Traçabilité d'une fiche** : ce que la personne a fait dans les applications (ouvrir une caisse, noter une consommation, saisir une adhésion…) et ce qui la concerne (qui a créé sa fiche, qui lui a noté une consommation…), du plus récent au plus ancien. Les 20 derniers s'affichent, « Afficher plus » en ajoute 20, « Afficher tout » les charge tous ; un filtre par application (Toutes, Membres, Caisse) apparaît quand on est administrateur de plusieurs. Chaque application répond pour elle-même (`/api/personnes/{id}/activite`) et l'interface fusionne et trie : voir `src/composants/BlocTracabilite.tsx`.
 - **Création et modification d'une fiche** (`/membres/personnes/nouvelle`, `…/:id/modifier`) : type (personne, artiste ou groupe, club ou association), statut « nous a quittés » / « n'existe plus », avertissement si une fiche porte déjà ce nom, couleurs d'une structure ; nouvelle adhésion (`…/:id/adhesion`), avec les catégories de l'association choisie.
 - **Compte de connexion** (dans la fiche) : « Transformer en compte », « Modifier les droits » (y compris ceux de la caisse, avec un chapitre), « Renvoyer l'invitation », « Désactiver ».
-- **Administration** (`membres:admin`) : **Organisations** (de qui dépendent la mère, les chapitres et Productions, leurs couleurs), **Tarifs** (par catégorie, association et type de fiche), **Groupes** (alliances de clubs, avec leurs membres et leurs dates), **Doublons** (fusion des fiches en double).
+- **Administration** (`membres:admin`) : **Organisations** (de qui dépendent la mère, les chapitres et Productions, leurs couleurs), **Tarifs** (par catégorie, association et type de fiche), **Groupes** (alliances de clubs, avec leurs membres et leurs dates), **Doublons** (une pastille dans le menu donne le nombre de groupes à examiner ; fusion des fiches en double).
 
 ### Événements (`/evenements`)
 
@@ -113,6 +113,14 @@ flowchart TD
 ```
 
 Sans caisse ouverte, l'écran 3 ne sert qu'à consulter les notes. Les caisses supplémentaires ont leur propre comptage (même écran de comptage) ; leurs notes se rattachent à la caisse choisie sur l'écran 3.
+
+## Tablette de caisse (applications installables)
+
+L'interface est installable comme une application, en plein écran, sans barre d'adresse. Il y en a trois, chacune avec son nom, son icône ronde et son point de départ : **Gestion JaXaJ** (`/`, logo noir), **Caisse JaXaJ** (`/caisse`, rond rouge) et **Membres JaXaJ** (`/membres`, rond vert). Les manifestes sont dans `public/` (`manifest.webmanifest`, `manifest-caisse.webmanifest`, `manifest-membres.webmanifest`) ; un petit script de `index.html` choisit le bon d'après l'adresse de la page ouverte. Pour installer : ouvrir `/caisse`, `/membres` ou `/` dans Chrome, puis menu ⋮ › « Installer l'application ». Chrome met quelques secondes à préparer la fenêtre : attendre que « Installer » soit actif.
+
+Sur la tablette de la caisse (Samsung Galaxy Tab A SM-T555, Android 7.1, Chrome 109 figé) : les trois applications sont rangées dans la barre du bas, dans l'ordre Caisse, Membres, Gestion ; les écrans de la caisse sont conçus pour le portrait comme pour le paysage (deux colonnes à partir de 900 px de large) ; l'écran reste allumé sur secteur, les animations sont à 0,5x et les sons des touches sont coupés. Une ROM plus récente a été envisagée puis abandonnée (Chrome 109 suffit, les ROM non officielles sont trop risquées pour une caisse).
+
+Les icônes doivent avoir des **coins transparents** (un PNG tiré de `qlmanage` a des coins blancs) et pas de version « masque » : le lanceur de la tablette les carre avec un liseré blanc. Après un changement de manifeste ou d'icône, supprimer l'icône de la tablette et la réinstaller.
 
 ## La barre de recherche des membres
 
