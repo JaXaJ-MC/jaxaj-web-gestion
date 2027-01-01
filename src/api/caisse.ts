@@ -52,6 +52,8 @@ export const STATUTS_NOTE: Record<StatutNote, { libelle: string, couleur: 'succe
 export interface PersonneNote {
   id: string, nom: string, prenom: string | null, surnom: string | null, complete: boolean, manquants: string[]
   categorie: string | null, seuilRappel: number | null, seuil: number, solde: number, statut: StatutNote, parDefaut: boolean
+  /** Décision de l'administration (`defaut` sans décision) ; `derogation` : crédit ouvert exceptionnellement pour la caisse ouverte. */
+  decision: 'defaut' | 'demande' | 'autorise' | 'refuse', derogation: boolean
 }
 export interface LigneNote { id: string, type: 'consommation' | 'reglement', montant: number, par: string, le: string, caisseId: string, annulable: boolean }
 export interface DetailNote extends PersonneNote { lignes: LigneNote[], plafond: number }
@@ -70,7 +72,7 @@ export const regler = (caisse: string, personne: string, montant: number | 'tout
 export const annulerLigne = (id: string) => api<{ solde: number }>('caisse', `/api/notes/lignes/${id}`, { methode: 'DELETE' })
 export const demanderValidation = (chapitre: string, personne: string) =>
   api<PersonneNote>('caisse', '/api/notes/demande', { methode: 'POST', corps: { chapitre, personne } })
-export const decider = (corps: { chapitre: string, personne: string, decision: 'defaut' | 'autorise' | 'refuse', seuilRappel?: number | null, commentaire?: string }) =>
+export const decider = (corps: { chapitre: string, personne: string, decision: 'defaut' | 'autorise' | 'refuse', seuilRappel?: number | null, commentaire?: string, derogation?: boolean }) =>
   api<PersonneNote>('caisse', '/api/notes/autorisations', { methode: 'PUT', corps })
 export const autorisations = (chapitre: string) =>
   api<(PersonneNote & { decision: string, commentaire: string | null })[]>('caisse', `/api/notes/autorisations?chapitre=${chapitre}`)

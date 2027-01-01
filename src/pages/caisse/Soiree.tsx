@@ -83,11 +83,15 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
           {!ouvert && (
             <Alert severity={detail.statut === 'refuse' ? 'error' : 'warning'} action={
               detail.statut === 'a_valider' && !admin ? <Button color="inherit" size="small" disabled={occupe} onClick={() => agir(async () => { await demanderValidation(chapitre, personne) })}>Demander</Button> : undefined}>
-              {detail.statut === 'fiche_incomplete' && `La fiche n'est pas complète (manque : ${detail.manquants.join(', ')}). Le crédit est impossible tant qu'elle ne l'est pas.`}
+              {detail.statut === 'fiche_incomplete' && `La fiche n'est pas complète (manque : ${detail.manquants.join(', ')}). Le crédit est impossible tant qu'elle ne l'est pas${admin ? ', sauf dérogation de l\'administration pour cette soirée (ci-dessous)' : ''}.`}
               {detail.statut === 'a_valider' && "Le crédit n'est ouvert qu'aux membres du chapitre (de suiveur à full patch). Pour cette personne, l'administration doit le valider."}
               {detail.statut === 'demande' && "Validation demandée : en attente de l'administration."}
               {detail.statut === 'refuse' && "L'administration a refusé le crédit à cette personne."}
             </Alert>
+          )}
+
+          {ouvert && detail.derogation && (
+            <Alert severity="warning">Crédit ouvert exceptionnellement pour cette soirée seulement{!detail.complete && ` (fiche incomplète, manque : ${detail.manquants.join(', ')})`}.</Alert>
           )}
 
           {ouvert && caisse && (

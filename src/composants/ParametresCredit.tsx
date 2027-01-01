@@ -24,10 +24,11 @@ export function ParametresCredit({ chapitre, personne, detail, onChange }: {
     try { await f(); onChange() } catch (e) { setErreur(e instanceof ErreurApi ? e.message : e instanceof Error ? e.message : 'Une erreur est survenue : réessayez.') } finally { setOccupe(false) }
   }
   const decision = (d: 'defaut' | 'autorise' | 'refuse') => agir(() => decider({ chapitre, personne, decision: d, seuilRappel: detail.seuilRappel }))
+  const derogation = (oui: boolean) => agir(() => decider({ chapitre, personne, decision: detail.decision === 'demande' ? 'defaut' : detail.decision, seuilRappel: detail.seuilRappel, derogation: oui }))
   const enregistrerSeuil = () => agir(async () => {
     const c = seuil.trim() === '' ? null : enCentimes(seuil)
     if (seuil.trim() !== '' && c === null) throw new Error('Montant invalide.')
-    await decider({ chapitre, personne, decision: detail.statut === 'refuse' ? 'refuse' : detail.parDefaut ? 'defaut' : 'autorise', seuilRappel: c })
+    await decider({ chapitre, personne, decision: detail.decision === 'demande' ? 'defaut' : detail.decision, seuilRappel: c })
   })
 
   return (
@@ -39,6 +40,18 @@ export function ParametresCredit({ chapitre, personne, detail, onChange }: {
         <Button size="small" variant="outlined" color="error" disabled={occupe} onClick={() => decision('refuse')}>Refuser</Button>
         <Button size="small" disabled={occupe} onClick={() => decision('defaut')}>Règle par défaut</Button>
       </Stack>
+      {detail.statut !== 'refuse' && (
+        <Stack spacing={0.5}>
+          {detail.derogation
+            ? <Button size="small" variant="outlined" color="warning" disabled={occupe} onClick={() => derogation(false)}>Retirer l'autorisation de cette soirée</Button>
+            : <Button size="small" variant="outlined" color="warning" disabled={occupe} onClick={() => derogation(true)}>Autoriser pour cette soirée seulement</Button>}
+          <Typography variant="caption" color="text.secondary">
+            {detail.derogation
+              ? 'Le crédit est ouvert pour la caisse actuellement ouverte, même si la fiche est incomplète. Il se referme tout seul à la fermeture de la caisse.'
+              : 'Ouvre le crédit pour la caisse actuellement ouverte seulement, même si la fiche est incomplète. Il se referme tout seul à sa fermeture.'}
+          </Typography>
+        </Stack>
+      )}
       <Stack direction="row" spacing={1}>
         <TextField size="small" label="Seuil de rappel (€)" placeholder="45" value={seuil} onChange={(e) => setSeuil(e.target.value)} slotProps={{ htmlInput: { inputMode: 'decimal' } }} sx={{ flex: 1 }} />
         <Button disabled={occupe} onClick={enregistrerSeuil}>Enregistrer</Button>
