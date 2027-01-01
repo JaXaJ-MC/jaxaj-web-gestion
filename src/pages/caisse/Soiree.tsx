@@ -1,5 +1,5 @@
 import Close from '@mui/icons-material/Close'
-import Undo from '@mui/icons-material/Undo'
+import Delete from '@mui/icons-material/Delete'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -137,7 +137,7 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
               <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', textDecoration: l.annulee ? 'line-through' : 'none' }} color={l.type === 'reglement' ? 'success.main' : 'text.primary'}>
                 {l.type === 'reglement' ? '−' : '+'}{euros(l.montant)}
               </Typography>
-              {l.annulable && <Button size="small" variant="outlined" color="warning" startIcon={<Undo />} disabled={occupe} onClick={() => setAAnnuler(l)}>Annuler</Button>}
+              {l.annulable && <Button aria-label="Annuler cette ligne" size="small" variant="contained" color="error" disabled={occupe} onClick={() => setAAnnuler(l)} sx={{ minWidth: 44, px: 1 }}><Delete fontSize="small" /></Button>}
             </Stack>
           ))}
         </Stack>
@@ -154,7 +154,7 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setAAnnuler(null)}>Garder</Button>
-          <Button variant="contained" color="warning" disabled={occupe} onClick={() => { const l = aAnnuler; setAAnnuler(null); if (l) agir(async () => { await annulerLigne(l.id) }) }}>Annuler la ligne</Button>
+          <Button variant="contained" color="error" disabled={occupe} onClick={() => { const l = aAnnuler; setAAnnuler(null); if (l) agir(async () => { await annulerLigne(l.id) }) }}>Annuler la ligne</Button>
         </DialogActions>
       </Dialog>
 
