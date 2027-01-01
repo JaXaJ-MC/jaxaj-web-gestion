@@ -52,8 +52,8 @@ export const STATUTS_NOTE: Record<StatutNote, { libelle: string, couleur: 'succe
 export interface PersonneNote {
   id: string, nom: string, prenom: string | null, surnom: string | null, complete: boolean, manquants: string[]
   categorie: string | null, seuilRappel: number | null, seuil: number, solde: number, statut: StatutNote, parDefaut: boolean
-  /** Décision de l'administration (`defaut` sans décision) ; `derogation` : crédit ouvert exceptionnellement pour la caisse ouverte. */
-  decision: 'defaut' | 'demande' | 'autorise' | 'refuse', derogation: boolean
+  /** Décision de l'administration (`defaut` sans décision) ; `derogation` : crédit ouvert exceptionnellement pour la caisse ouverte ; `derogationAttente` : accordé d'avance, pour la prochaine ouverture. */
+  decision: 'defaut' | 'demande' | 'autorise' | 'refuse', derogation: boolean, derogationAttente: boolean
 }
 export interface LigneNote { id: string, type: 'consommation' | 'reglement', montant: number, par: string, le: string, caisseId: string, annulable: boolean }
 export interface DetailNote extends PersonneNote { lignes: LigneNote[], plafond: number }

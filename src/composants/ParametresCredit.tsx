@@ -36,21 +36,26 @@ export function ParametresCredit({ chapitre, personne, detail, onChange }: {
       <Typography sx={{ fontWeight: 600 }}>Administration</Typography>
       {erreur && <Alert severity="error" onClose={() => setErreur(null)}>{erreur}</Alert>}
       <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
-        <Button size="small" variant="outlined" disabled={occupe} onClick={() => decision('autorise')}>Autoriser le crédit</Button>
+        {/* Une fiche incomplète n'ouvre aucun crédit, même autorisé : il ne reste que la dérogation, limitée à une ouverture de caisse. */}
+        {detail.complete || detail.statut === 'refuse'
+          ? <Button size="small" variant="outlined" disabled={occupe} onClick={() => decision('autorise')}>Autoriser le crédit</Button>
+          : detail.derogation || detail.derogationAttente
+            ? <Button size="small" variant="outlined" color="warning" disabled={occupe} onClick={() => derogation(false)}>Retirer l'autorisation temporaire</Button>
+            : <Button size="small" variant="outlined" color="warning" disabled={occupe} onClick={() => derogation(true)}>Autoriser le crédit temporairement</Button>}
         <Button size="small" variant="outlined" color="error" disabled={occupe} onClick={() => decision('refuse')}>Refuser</Button>
         <Button size="small" disabled={occupe} onClick={() => decision('defaut')}>Règle par défaut</Button>
       </Stack>
-      {detail.statut !== 'refuse' && (
-        <Stack spacing={0.5}>
+      {(detail.derogation || detail.derogationAttente) && (
+        <Typography variant="caption" color="text.secondary">
           {detail.derogation
-            ? <Button size="small" variant="outlined" color="warning" disabled={occupe} onClick={() => derogation(false)}>Retirer l'autorisation de cette soirée</Button>
-            : <Button size="small" variant="outlined" color="warning" disabled={occupe} onClick={() => derogation(true)}>Autoriser pour cette soirée seulement</Button>}
-          <Typography variant="caption" color="text.secondary">
-            {detail.derogation
-              ? 'Le crédit est ouvert pour la caisse actuellement ouverte, même si la fiche est incomplète. Il se referme tout seul à la fermeture de la caisse.'
-              : 'Ouvre le crédit pour la caisse actuellement ouverte seulement, même si la fiche est incomplète. Il se referme tout seul à sa fermeture.'}
-          </Typography>
-        </Stack>
+            ? 'Crédit ouvert pour la caisse actuellement ouverte, malgré la fiche incomplète. Il se referme tout seul à sa fermeture.'
+            : "Crédit accordé pour la prochaine ouverture de caisse de ce chapitre, malgré la fiche incomplète. Il se refermera à la fermeture de cette caisse."}
+        </Typography>
+      )}
+      {!detail.complete && !detail.derogation && !detail.derogationAttente && detail.statut !== 'refuse' && (
+        <Typography variant="caption" color="text.secondary">
+          La fiche est incomplète : le crédit ne peut s'ouvrir que temporairement, pour une seule ouverture de caisse (la caisse ouverte, sinon la prochaine).
+        </Typography>
       )}
       <Stack direction="row" spacing={1}>
         <TextField size="small" label="Seuil de rappel (€)" placeholder="45" value={seuil} onChange={(e) => setSeuil(e.target.value)} slotProps={{ htmlInput: { inputMode: 'decimal' } }} sx={{ flex: 1 }} />

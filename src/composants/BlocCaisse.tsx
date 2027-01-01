@@ -37,12 +37,14 @@ export function BlocCaisse({ personne }: { personne: string }) {
                 <Typography sx={{ fontWeight: 700 }}>{chapitre.nom}</Typography>
                 <Chip size="small" variant="outlined" label={statut.libelle} color={statut.couleur} />
                 {detail.parDefaut && <Chip size="small" variant="outlined" label="règle par défaut" />}
+                {detail.derogation && <Chip size="small" color="warning" label="Crédit temporaire (caisse ouverte)" />}
+                {detail.derogationAttente && <Chip size="small" color="warning" label="Crédit à la prochaine ouverture" />}
               </Stack>
               <Typography variant="body2" color="text.secondary">
                 Note en cours : <b>{euros(detail.solde)}</b> · rappel au-dessus de {euros(detail.seuil)}{detail.seuilRappel ? ' (personnalisé)' : ' (par défaut)'}
-                {detail.statut === 'fiche_incomplete' && ` · manque : ${detail.manquants.join(', ')}`}
+                {!detail.complete && ` · fiche incomplète, manque : ${detail.manquants.join(', ')}`}
               </Typography>
-              <ParametresCredit key={`${detail.statut}-${detail.seuilRappel}`} chapitre={chapitre.id} personne={personne} detail={detail} onChange={charger} />
+              <ParametresCredit key={`${detail.statut}-${detail.seuilRappel}-${detail.derogation}-${detail.derogationAttente}`} chapitre={chapitre.id} personne={personne} detail={detail} onChange={charger} />
             </Stack>
           )
         })}

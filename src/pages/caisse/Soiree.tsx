@@ -121,7 +121,7 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
 
         </Stack>
         <Stack spacing={2}>
-          {admin && <ParametresCredit key={`${detail.statut}-${detail.seuilRappel}`} chapitre={chapitre} personne={personne} detail={detail} onChange={() => { charger(); onChange() }} />}
+          {admin && <ParametresCredit key={`${detail.statut}-${detail.seuilRappel}-${detail.derogation}-${detail.derogationAttente}`} chapitre={chapitre} personne={personne} detail={detail} onChange={() => { charger(); onChange() }} />}
 
           <Typography variant="h2" sx={{ fontSize: '1.05rem' }}>Historique</Typography>
           {detail.lignes.length === 0 && <Typography color="text.secondary">Aucune ligne.</Typography>}
