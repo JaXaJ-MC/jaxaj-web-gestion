@@ -1,5 +1,6 @@
 import Close from '@mui/icons-material/Close'
 import Delete from '@mui/icons-material/Delete'
+import Refresh from '@mui/icons-material/Refresh'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -24,6 +25,7 @@ import {
 import { ErreurApi, aLeDroit } from '../../api/client'
 import { useTitre } from '../../titre'
 import { ParametresCredit } from '../../composants/ParametresCredit'
+import { useActualisation } from './useActualisation'
 import { nomCourt, useChapitre } from './useChapitre'
 
 const message = (e: unknown) => (e instanceof ErreurApi ? e.message : 'Une erreur est survenue : réessayez.')
@@ -41,10 +43,12 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
   const [occupe, setOccupe] = useState(false)
   const admin = aLeDroit('caisse', 'admin')
 
-  const charger = useCallback(() => {
-    detailNote(chapitre, personne).then(setDetail).catch((e) => setErreur(message(e)))
+  const charger = useCallback((silencieux = false) => {
+    detailNote(chapitre, personne).then((d) => { setDetail(d); setErreur(null) }).catch((e) => { if (silencieux !== true) setErreur(message(e)) })
   }, [chapitre, personne])
   useEffect(() => { charger() }, [charger])
+  const actualiserDetail = useCallback(() => charger(true), [charger])
+  useActualisation(actualiserDetail)
 
   const agir = async (f: () => Promise<void>) => {
     setOccupe(true)
@@ -217,13 +221,16 @@ export function Soiree() {
   const [erreur, setErreur] = useState<string | null>(null)
   const [occupe, setOccupe] = useState(false)
 
-  const chargerListe = useCallback((recherche: string) => {
-    notes(id, recherche).then((r) => setPersonnes(r.personnes)).catch((e) => setErreur(message(e)))
+  const chargerListe = useCallback((recherche: string, silencieux = false) => {
+    notes(id, recherche).then((r) => { setPersonnes(r.personnes); setErreur(null) }).catch((e) => { if (!silencieux) setErreur(message(e)) })
   }, [id])
   useEffect(() => {
     const t = setTimeout(() => chargerListe(q), q ? 250 : 0)
     return () => clearTimeout(t)
   }, [q, chargerListe])
+  const actualiser = useCallback(() => { chargerListe(q); recharger() }, [chargerListe, q, recharger])
+  const actualiserEnFond = useCallback(() => { chargerListe(q, true); recharger() }, [chargerListe, q, recharger])
+  useActualisation(actualiserEnFond)
   if (info === null) return <Navigate to="/caisse" replace />
   // La caisse choisie, sinon la caisse normale (ou la seule) ouverte.
   const caisse: Caisse | null = info?.ouvertes.find((o) => o.id === caisseId) ?? info?.ouvertes.find((o) => !o.speciale) ?? info?.ouvertes[0] ?? null
@@ -254,6 +261,7 @@ export function Soiree() {
           </Box>
           <TextField label="Chercher une personne" placeholder="Nom, prénom, surnom" value={q} onChange={(e) => setQ(e.target.value)} type="search" size="small"
             sx={{ display: { xs: 'none', md: 'block' }, flex: '0 1 380px' }} />
+          <IconButton aria-label="Actualiser la liste" onClick={actualiser} sx={{ flex: 'none' }}><Refresh /></IconButton>
           {caisse
             ? <Button variant="outlined" color="warning" onClick={() => setCloture(true)} sx={{ minHeight: 44, flex: 'none' }}>Clôturer</Button>
             : <Button component={Link} to={`/caisse/${id}`} sx={{ flex: 'none' }}>Accueil</Button>}

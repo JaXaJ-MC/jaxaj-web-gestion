@@ -7,7 +7,7 @@ export function useChapitre(id: string) {
   const [nombre, setNombre] = useState(0)
   const [erreur, setErreur] = useState<string | null>(null)
   const recharger = useCallback(() => {
-    chargerChapitres().then((l) => { setNombre(l.length); setChapitre(l.find((c) => c.id === id) ?? null) }).catch(() => setErreur('Impossible de charger la caisse : réessayez.'))
+    chargerChapitres().then((l) => { setNombre(l.length); setChapitre(l.find((c) => c.id === id) ?? null); setErreur(null) }).catch(() => setErreur('Impossible de charger la caisse : réessayez.'))
   }, [id])
   useEffect(() => { recharger() }, [recharger])
   return { chapitre, erreur, recharger, nombre }
