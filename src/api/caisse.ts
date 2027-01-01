@@ -55,7 +55,7 @@ export interface PersonneNote {
   /** Décision de l'administration (`defaut` sans décision) ; `derogation` : crédit ouvert exceptionnellement pour la caisse ouverte ; `derogationAttente` : accordé d'avance, pour la prochaine ouverture. */
   decision: 'defaut' | 'demande' | 'autorise' | 'refuse', derogation: boolean, derogationAttente: boolean
 }
-export interface LigneNote { id: string, type: 'consommation' | 'reglement', montant: number, par: string, le: string, caisseId: string, annulable: boolean }
+export interface LigneNote { id: string, type: 'consommation' | 'reglement', montant: number, par: string, le: string, caisseId: string, annulable: boolean, annulee: boolean, annuleeLe: string | null, annuleePar: string | null }
 export interface DetailNote extends PersonneNote { lignes: LigneNote[], plafond: number }
 export interface ReponseConsommation { solde: number, seuil: number, alerte: boolean, depassePlafond: boolean }
 

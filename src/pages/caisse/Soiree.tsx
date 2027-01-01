@@ -18,7 +18,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import {
-  type Caisse, type DetailNote, type PersonneNote, annulerLigne, consommer, STATUTS_NOTE,
+  type Caisse, type DetailNote, type LigneNote, type PersonneNote, annulerLigne, consommer, STATUTS_NOTE,
   demanderValidation, detailNote, enCentimes, euros, nomComplet, notes, regler,
 } from '../../api/caisse'
 import { ErreurApi, aLeDroit } from '../../api/client'
@@ -36,6 +36,7 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
   const [detail, setDetail] = useState<DetailNote | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [alerte, setAlerte] = useState<string | null>(null)
+  const [aAnnuler, setAAnnuler] = useState<LigneNote | null>(null)
   const [partie, setPartie] = useState<string | null>(null)
   const [occupe, setOccupe] = useState(false)
   const admin = aLeDroit('caisse', 'admin')
@@ -126,20 +127,36 @@ function FicheNote({ chapitre, personne, caisse, onFermer, onChange }: {
           <Typography variant="h2" sx={{ fontSize: '1.05rem' }}>Historique</Typography>
           {detail.lignes.length === 0 && <Typography color="text.secondary">Aucune ligne.</Typography>}
           {detail.lignes.map((l) => (
-            <Stack key={l.id} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.5, borderBottom: '1px solid', borderColor: 'divider' }}>
+            <Stack key={l.id} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.5, borderBottom: '1px solid', borderColor: 'divider', opacity: l.annulee ? 0.55 : 1 }}>
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography>{l.type === 'consommation' ? 'Consommation' : 'Règlement'}</Typography>
-                <Typography variant="caption" color="text.secondary" noWrap>{heure(l.le)} · {l.par}</Typography>
+                <Typography sx={{ textDecoration: l.annulee ? 'line-through' : 'none' }}>{l.type === 'consommation' ? 'Consommation' : 'Règlement'}</Typography>
+                <Typography variant="caption" color="text.secondary" component="div">{heure(l.le)} · {l.par}</Typography>
+                {l.annulee && <Typography variant="caption" color="warning.main" component="div">Annulée{l.annuleeLe ? ` à ${heure(l.annuleeLe)}` : ''}{l.annuleePar ? ` par ${l.annuleePar}` : ''}</Typography>}
+                {!l.annulee && !l.annulable && <Typography variant="caption" color="text.disabled" component="div">Seule l'administration peut l'annuler</Typography>}
               </Box>
-              <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }} color={l.type === 'reglement' ? 'success.main' : 'text.primary'}>
+              <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', textDecoration: l.annulee ? 'line-through' : 'none' }} color={l.type === 'reglement' ? 'success.main' : 'text.primary'}>
                 {l.type === 'reglement' ? '−' : '+'}{euros(l.montant)}
               </Typography>
-              {l.annulable && <IconButton aria-label="Annuler cette ligne" disabled={occupe} onClick={() => agir(async () => { await annulerLigne(l.id) })}><Undo /></IconButton>}
+              {l.annulable && <Button size="small" variant="outlined" color="warning" startIcon={<Undo />} disabled={occupe} onClick={() => setAAnnuler(l)}>Annuler</Button>}
             </Stack>
           ))}
         </Stack>
         </Box>
       </Box>
+
+      <Dialog open={aAnnuler !== null} onClose={() => setAAnnuler(null)}>
+        <DialogTitle>Annuler cette ligne ?</DialogTitle>
+        <DialogContent>
+          <Typography>
+            {aAnnuler?.type === 'consommation' ? 'Consommation' : 'Règlement'} de {aAnnuler ? euros(aAnnuler.montant) : ''} saisi à {aAnnuler ? heure(aAnnuler.le) : ''}.
+            La note est corrigée ; la ligne reste visible, barrée, dans l'historique.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAAnnuler(null)}>Garder</Button>
+          <Button variant="contained" color="warning" disabled={occupe} onClick={() => { const l = aAnnuler; setAAnnuler(null); if (l) agir(async () => { await annulerLigne(l.id) }) }}>Annuler la ligne</Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog open={alerte !== null} onClose={() => setAlerte(null)}>
         <DialogTitle>Note élevée</DialogTitle>
